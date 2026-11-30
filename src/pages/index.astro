@@ -15,7 +15,7 @@ import '../styles/ui.css';
  * what ships in the HTML, so the page reads fine with JavaScript off.
  */
 
-const headline = ['Decide with', 'the law on', 'your side.'];
+const headline = ['Talk to a Lawyer.', 'Get Expert Advice.'];
 
 /** What the half hour is spent on, in order. Display only, like the price. */
 const halfHour = [
@@ -51,7 +51,7 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
             {
               headline.map((line, i) => (
                 <span class="line" style={`--d:${100 + i * 110}ms`}>
-                  <span class:list={{ 'hero__grad': i === 2 }} data-t={`h.l${i}`}>{line}</span>
+                  <span class:list={{ 'hero__grad': i === headline.length - 1 }} data-t={`h.l${i}`}>{line}</span>
                 </span>
               ))
             }
