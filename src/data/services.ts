@@ -297,7 +297,6 @@ export const menus: readonly MenuGroup[] = [
 
 /** Plain links that sit beside the mega menus. */
 export const plainNav = [
-  { label: 'How it works', href: '/#process', key: 'nav.how' },
   { label: 'Our work', href: '/#cases', key: 'nav.work' },
   { label: 'FAQs', href: '/#faqs', key: 'nav.faqs' },
 ] as const;
