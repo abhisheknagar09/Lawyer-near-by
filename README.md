@@ -17,19 +17,29 @@ Static output, no runtime framework, no backend.
 ```
 src/
   data/site.ts            all page copy (nav, services, cases, FAQs, …)
+  data/services.ts        the service taxonomy behind the header's mega menus
   styles/global.css       base tokens + shared atoms (.btn, .eyebrow, .panel)
   styles/motion.css       reveal, marquee and float utilities
   lib/url.ts              builds internal URLs that survive a sub-path
   layouts/BaseLayout.astro  the only layout: head, theme class, motion scripts
   components/
     Icon.astro            inline SVG icon set, strokes inherit currentColor
+    SiteHeader.astro      promo strip + language/utility bar + sticky mega-menu header
     SmoothScroll.astro    eased wheel scrolling + gliding in-page links
   pages/index.astro       the whole homepage, markup and styles together
 public/images/            photography and cut-out artwork
 ```
 
-`src/pages/index.astro` is self-contained: its own header, hero, sections and
-styles, with only `Icon`, `site.ts` and `url()` pulled in.
+`src/pages/index.astro` holds the hero and every section with their styles;
+the three-tier header lives in `SiteHeader.astro`, fed by `services.ts`.
+
+Honest limits of the header, by design: the language switcher records a
+preference and translates nothing (real localisation needs translated
+content); there is no "get the app" button because there is no app, and no
+account icon because there are no accounts. The thirty practice areas are
+each meant to get a detail page — until then their menu links land on the
+matching homepage section, set per group by `leafHref` in `services.ts`, and
+the social links point at the platform homepages until real profiles exist.
 
 **Eleven components are left over from an earlier green design and nothing
 imports them** — `About`, `Cases`, `Consultation`, `Contact`, `Faq`, `Footer`,

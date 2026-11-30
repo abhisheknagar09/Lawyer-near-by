@@ -1,8 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import { cases, faqs, heroStats, nav, process, services, site, testimonials } from '../data/site';
 import { url } from '../lib/url';
+import { callUses } from '../data/services';
 
 const headline = ['Decide with', 'the law on', 'your side.'];
 
@@ -25,39 +27,14 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
 ---
 
 <BaseLayout theme="navy">
+  <SiteHeader />
 
   <div class="ch" id="top">
     <!-- ══ hero ════════════════════════════════════════════ -->
     <section class="hero">
-      <header class="shell top">
-        <a class="brand" href="#top" aria-label={`${site.name}, back to top`}>
-          <span class="brand__mark" aria-hidden="true"><Icon name="scale" size={18} /></span>
-          <span>
-            <span class="brand__name">{site.name}</span>
-            <span class="brand__tag">Advocates &amp; legal counsel</span>
-          </span>
-        </a>
-
-        <nav class="nav" aria-label="Primary">
-          <ul class="nav__list">
-            {nav.map((item) => <li><a class="nav__link" href={item.href}>{item.label}</a></li>)}
-          </ul>
-        </nav>
-
-        <a class="top__cta" href="#contact">Book a call</a>
-
-        <details class="menu" data-menu>
-          <summary class="menu__btn">Menu</summary>
-          <ul class="menu__list">
-            {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-            <li><a href="#contact">Book a call</a></li>
-          </ul>
-        </details>
-      </header>
-
-      <div class="shell hero__in">
+            <div class="shell hero__in">
         <div class="hero__copy">
-          <p class="kick kick--on" data-reveal="up">Legal counsel in Indore and online</p>
+          <p class="kick kick--on" data-reveal="up">Talk to an advocate — today, by call</p>
 
           <h1 class="hero__title lines">
             {
@@ -70,28 +47,65 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
           </h1>
 
           <p class="hero__lede" data-reveal="up" style="--d:460ms">
-            Speak to a practising advocate before you sign, reply or file. Audio or video, in the
-            language you think in.
+            Call a practising advocate directly, or schedule the call for a time that suits you.
+            Get a document checked, a property or RERA matter untangled, or a notice answered —
+            in the language you think in.
           </p>
 
           <div class="hero__act" data-reveal="up" style="--d:560ms">
-            <a class="cta cta--white" href="#consultation">
-              See the ₹50 consultation
+            <a class="cta cta--white" href={telHref}>
+              <Icon name="phone" size={15} />
+              Call {site.phone}
+            </a>
+            <a class="cta cta--line" href="#contact">
+              Schedule a call
               <Icon name="arrow-up-right" size={15} />
             </a>
-            <p class="hero__note">Up to 30 minutes. No obligation to continue.</p>
+            <p class="hero__note">₹50 · up to 30 minutes. No obligation to continue.</p>
           </div>
         </div>
-      </div>
 
-      <div class="hero__photo">
-        <img
-          src={url('/images/chambers.jpg')}
-          alt="Advocate in black robes reading a brief at a desk, with law reports on the shelves behind"
-          width="1025"
-          height="1500"
-          fetchpriority="high"
-        />
+        <!-- the call panel: how a consultation call happens -->
+        <aside class="callbox" aria-label="How a consultation call works" data-reveal="up" style="--d:300ms">
+          <div class="callbox__top">
+            <span class="callbox__ring" aria-hidden="true"><Icon name="phone-call" size={19} /></span>
+            <div>
+              <p class="callbox__kind">Consultation call</p>
+              <p class="callbox__status"><span class="callbox__dot" aria-hidden="true"></span> Advocates available today</p>
+            </div>
+            <span class="callbox__len"><Icon name="clock" size={13} /> 30 min</span>
+          </div>
+
+          <ol class="callbox__steps">
+            <li>
+              <span aria-hidden="true">1</span>
+              <div>
+                <b>Tell us the matter</b>
+                <p>Documents, property and RERA, notices, family or business.</p>
+              </div>
+            </li>
+            <li>
+              <span aria-hidden="true">2</span>
+              <div>
+                <b>Call now or schedule</b>
+                <p>Pick a slot that suits you; we confirm your advocate.</p>
+              </div>
+            </li>
+            <li>
+              <span aria-hidden="true">3</span>
+              <div>
+                <b>Talk it through</b>
+                <p>Share your papers on screen and leave knowing your options.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="callbox__foot">
+            <p class="callbox__price"><b>₹50</b> · up to 30 minutes</p>
+            <a class="callbox__go" href="#consultation">What it covers <Icon name="arrow-up-right" size={13} /></a>
+          </div>
+          <p class="callbox__lock"><Icon name="shield" size={12} /> Privileged and confidential</p>
+        </aside>
       </div>
     </section>
 
@@ -108,6 +122,35 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
         }
       </ul>
     </div>
+
+    <!-- ══ what a call sorts out ═══════════════════════════ -->
+    <section class="sec uses" aria-labelledby="uses-h">
+      <div class="shell">
+        <div class="split split--head">
+          <div data-reveal="up">
+            <p class="kick">On the call</p>
+            <h2 class="h2" id="uses-h">What one call can sort out</h2>
+          </div>
+          <p class="split__aside" data-reveal="up" style="--d:100ms">
+            Direct calls or scheduled ones — the half hour is yours either way.
+          </p>
+        </div>
+
+        <ul class="uses__grid">
+          {
+            callUses.map((u, i) => (
+              <li class="uses__card" data-reveal="up" style={`--d:${i * 80}ms`}>
+                <span class="uses__icon" aria-hidden="true">
+                  <Icon name={u.icon as any} size={19} />
+                </span>
+                <h3>{u.title}</h3>
+                <p>{u.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
 
     <!-- ══ about ═══════════════════════════════════════════ -->
     <section class="sec" id="about">
@@ -351,21 +394,6 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
   </div>
 </BaseLayout>
 
-<script>
-  // The menu works without this; it only closes itself after a choice.
-  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
-
-  if (menu) {
-    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (menu.open = false)));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') menu.open = false;
-    });
-    document.addEventListener('click', (e) => {
-      if (!menu.contains(e.target as Node)) menu.open = false;
-    });
-  }
-</script>
-
 <!-- tokens sit on body so the skip link and focus ring follow the page -->
 <style is:global>
   body.theme-navy {
@@ -487,124 +515,6 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
     overflow: hidden;
   }
 
-  .top {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    padding-block: 1.35rem;
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-right: auto;
-  }
-
-  .brand__mark {
-    display: grid;
-    place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    border: 1px solid rgba(190, 215, 250, 0.5);
-  }
-
-  .brand__name,
-  .brand__tag {
-    display: block;
-    line-height: 1.3;
-  }
-
-  .brand__name {
-    font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .brand__tag {
-    font-size: var(--fs-micro);
-    color: var(--on-soft);
-  }
-
-  .nav,
-  .top__cta {
-    display: none;
-  }
-
-  .nav__list {
-    display: flex;
-    gap: 1.6rem;
-  }
-
-  .nav__link {
-    font-size: var(--fs-small);
-    font-weight: 600;
-    color: #ffffff;
-    padding-block: 0.4rem;
-    background: linear-gradient(var(--sky), var(--sky)) 0 100% / 0 1px no-repeat;
-    transition: background-size 0.25s var(--ease);
-  }
-
-  .nav__link:hover {
-    background-size: 100% 1px;
-  }
-
-  .top__cta {
-    padding: 0.7rem 1.2rem;
-    border: 1px solid rgba(190, 215, 250, 0.55);
-    font-size: var(--fs-small);
-    font-weight: 700;
-    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
-  }
-
-  .top__cta:hover {
-    background: #ffffff;
-    color: var(--navy);
-  }
-
-  .menu {
-    position: relative;
-  }
-
-  .menu__btn {
-    padding: 0.7rem 1.1rem;
-    border: 1px solid rgba(190, 215, 250, 0.55);
-    font-size: var(--fs-small);
-    font-weight: 700;
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .menu__btn::-webkit-details-marker {
-    display: none;
-  }
-
-  .menu__list {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 0.5rem);
-    width: min(16rem, 76vw);
-    background: #ffffff;
-    color: var(--navy);
-    box-shadow: 0 24px 48px -20px rgba(6, 22, 48, 0.6);
-  }
-
-  .menu__list li + li {
-    border-top: 1px solid var(--line);
-  }
-
-  .menu__list a {
-    display: block;
-    padding: 0.85rem 1.1rem;
-    font-weight: 600;
-  }
-
-  .menu__list a:hover {
-    background: var(--mist);
-  }
-
   .hero__in {
     position: relative;
     z-index: 2;
@@ -645,25 +555,6 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
   .hero__note {
     font-size: var(--fs-small);
     color: var(--on-soft);
-  }
-
-  .hero__photo {
-    position: relative;
-  }
-
-  .hero__photo img {
-    width: 100%;
-    height: clamp(380px, 108vw, 620px);
-    object-fit: cover;
-    object-position: 50% 26%;
-  }
-
-  /* the library fades into the navy on every edge the copy touches */
-  .hero__photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, var(--navy) 0%, rgba(11, 35, 72, 0.12) 32%, transparent 60%);
   }
 
   /* --- figures --- */
@@ -1186,36 +1077,24 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
 
   @media (min-width: 900px) {
     .hero {
-      min-height: clamp(640px, 54vw, 820px);
+      min-height: clamp(540px, 46vw, 700px);
     }
 
     .hero__in {
       flex: 1;
-      display: flex;
+      padding-block: 2.5rem 4rem;
+    }
+
+    .hero__in {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
       align-items: center;
-      padding-block: 2rem 4rem;
+      gap: clamp(2.5rem, 1.5rem + 3vw, 5rem);
     }
 
-    .hero__copy {
-      max-width: 50%;
-    }
-
-    .hero__photo {
-      position: absolute;
-      inset-block: 0;
-      right: 0;
-      width: min(56%, 920px);
-    }
-
-    .hero__photo img {
-      height: 100%;
-      object-position: 50% 24%;
-    }
-
-    .hero__photo::after {
-      background:
-        linear-gradient(180deg, rgba(11, 35, 72, 0.85) 0%, transparent 24%),
-        linear-gradient(90deg, var(--navy) 0%, rgba(11, 35, 72, 0.5) 26%, transparent 58%);
+    .callbox {
+      justify-self: end;
+      width: min(100%, 26.5rem);
     }
 
     .split {
@@ -1292,14 +1171,243 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
     }
   }
 
-  @media (min-width: 1000px) {
-    .nav,
-    .top__cta {
-      display: block;
-    }
+  /* ══ hero call panel ════════════════════════════════════ */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(52% 64% at 82% 6%, rgba(31, 95, 214, 0.35), transparent 70%);
+    pointer-events: none;
+  }
 
-    .menu {
-      display: none;
+  .callbox {
+    position: relative;
+    z-index: 2;
+    margin-top: 2.25rem;
+    background: #ffffff;
+    color: var(--c-ink);
+    border: 1px solid var(--line);
+    box-shadow: 0 40px 80px -40px rgba(3, 12, 28, 0.8);
+  }
+
+  .callbox__top {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .callbox__ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    background: var(--navy);
+    color: var(--sky);
+  }
+
+  .has-motion .callbox__ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--blue);
+    animation: callbox-pulse 2.4s ease-out infinite;
+  }
+
+  @keyframes callbox-pulse {
+    0% { transform: scale(1); opacity: 0.9; }
+    70%, 100% { transform: scale(1.55); opacity: 0; }
+  }
+
+  .callbox__kind {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--navy);
+  }
+
+  .callbox__status {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.1rem;
+    font-size: var(--fs-micro);
+    color: var(--c-ink-soft);
+  }
+
+  .callbox__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1d9e62;
+  }
+
+  .callbox__len {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+    padding: 0.3rem 0.6rem;
+    background: var(--mist);
+    font-family: var(--font-display);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  .callbox__steps {
+    display: grid;
+    gap: 1rem;
+    padding: 1.15rem 1.25rem;
+  }
+
+  .callbox__steps li {
+    display: flex;
+    gap: 0.85rem;
+  }
+
+  .callbox__steps li > span {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    flex: none;
+    background: var(--mist);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--blue);
+  }
+
+  .callbox__steps b {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--navy);
+  }
+
+  .callbox__steps p {
+    margin-top: 0.15rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--c-ink-soft);
+  }
+
+  .callbox__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.95rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: var(--mist);
+  }
+
+  .callbox__price {
+    font-size: var(--fs-small);
+    color: var(--c-ink-soft);
+  }
+
+  .callbox__price b {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .callbox__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+
+  .callbox__go:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .callbox__lock {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.25rem 0.7rem;
+    background: var(--mist);
+    font-size: var(--fs-micro);
+    color: var(--c-ink-soft);
+  }
+
+  /* ══ what one call sorts out ════════════════════════════ */
+  .uses {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .uses__grid {
+    display: grid;
+    gap: 1px;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .uses__card {
+    padding: 1.5rem;
+    background: #ffffff;
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .uses__card:hover {
+    background: var(--mist);
+  }
+
+  .uses__icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--navy);
+    color: var(--sky);
+  }
+
+  .uses__card h3 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--navy);
+  }
+
+  .uses__card p {
+    margin-top: 0.4rem;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--c-ink-soft);
+  }
+
+  @media (min-width: 620px) {
+    .uses__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .uses__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .has-motion .callbox__ring::after {
+      animation: none;
     }
   }
 </style>
