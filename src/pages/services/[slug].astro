@@ -1,0 +1,539 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { menus } from '../../data/services';
+import { site } from '../../data/site';
+import { url } from '../../lib/url';
+import '../../styles/ui.css';
+
+export function getStaticPaths() {
+  return menus.map((group) => ({ params: { slug: group.slug }, props: { group } }));
+}
+
+const { group } = Astro.props;
+const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+
+/** the other three groups, for the footer of the page */
+const others = menus.filter((m) => m.slug !== group.slug);
+const count = group.columns.reduce((n, c) => n + c.items.length, 0);
+---
+
+<BaseLayout
+  theme="light"
+  title={`${group.label} — ${site.name}`}
+  description={group.blurb}
+>
+  <SiteHeader />
+
+  <div class="pg">
+    <!-- ══ hero ════════════════════════════════════════════ -->
+    <section class={`top is-${group.tint}`}>
+      <div class="shell">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href={url('/')} data-t="ft.home">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{group.label}</span>
+        </nav>
+
+        <div class="top__grid">
+          <div>
+            <span class="chip top__chip" aria-hidden="true">
+              <Icon name={group.icon as any} size={22} />
+            </span>
+            <h1 class="top__h1">{group.heading}</h1>
+            <p class="top__lede">{group.blurb}</p>
+
+            <div class="top__acts stack-cta">
+              <a class="cta cta--grad" href={telHref}>
+                <Icon name="phone" size={15} />
+                <span data-t="h.call">Call</span>&nbsp;{site.phone}
+              </a>
+              <a class="cta cta--line" href="#contact">
+                <span data-t="h.sched">Schedule a call</span>
+                <Icon name="arrow-up-right" size={15} />
+              </a>
+            </div>
+          </div>
+
+          <aside class="card" aria-label="What this page covers">
+            <p class="card__label">On this page</p>
+            <ul class="card__jump">
+              {
+                group.columns.map((col) => (
+                  <li>
+                    <a href={`#${col.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
+                      <span>{col.heading}</span>
+                      <b>{col.items.length}</b>
+                    </a>
+                  </li>
+                ))
+              }
+              <li>
+                <a href="#how">
+                  <span>How it works</span>
+                  <b>3</b>
+                </a>
+              </li>
+            </ul>
+            <p class="card__foot">
+              <Icon name="shield" size={13} />
+              <span data-t="cb.lock">Privileged and confidential</span>
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ the services ════════════════════════════════════ -->
+    {
+      group.columns.map((col, ci) => (
+        <section
+          class:list={['sec', { 'sec--grey': ci % 2 === 1 }]}
+          id={col.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+        >
+          <div class="shell">
+            <div class="split split--head">
+              <div data-reveal="up">
+                <p class="kick">{col.note ?? group.label}</p>
+                <h2 class="h2">{col.heading}</h2>
+              </div>
+              <p class="split__aside" data-reveal="up" style="--d:100ms">
+                {col.items.length} areas we take on. Not sure which fits? Describe the matter on a
+                call and we will place it.
+              </p>
+            </div>
+
+            <ul class={`items is-${group.tint}`}>
+              {col.items.map((item, i) => (
+                <li class="item" data-reveal="up" style={`--d:${Math.min(i, 8) * 45}ms`} id={item.slug}>
+                  <h3 class="item__title">{item.label}</h3>
+                  <p class="item__note">{item.note}</p>
+                  <a class="item__go" href="#contact">
+                    <span data-t="sp.ask">Ask about this</span>
+                    <Icon name="arrow-up-right" size={13} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))
+    }
+
+    <!-- ══ how it works ════════════════════════════════════ -->
+    <section class="sec sec--lav" id="how">
+      <div class="shell">
+        <div data-reveal="up">
+          <p class="kick" data-t="pr.kick">How it works</p>
+          <h2 class="h2">{group.label} in three steps</h2>
+        </div>
+
+        <ol class="steps">
+          {
+            group.steps.map((s, i) => (
+              <li class={`step step--${i}`} data-reveal="up" style={`--d:${i * 90}ms`}>
+                <span class="step__n" aria-hidden="true">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="feat" data-reveal="up">
+          <div>
+            <p class="feat__title">{group.feature.title}</p>
+            <p class="feat__body">{group.feature.body}</p>
+          </div>
+          <a class="cta cta--grad" href={group.feature.href.startsWith('#') ? group.feature.href : url(group.feature.href)}>
+            {group.feature.cta}
+            <Icon name="arrow-up-right" size={15} />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ the other groups ════════════════════════════════ -->
+    <section class="sec">
+      <div class="shell">
+        <div data-reveal="up">
+          <p class="kick" data-t="sp.more">More from Lawyer Near By</p>
+          <h2 class="h2">Other things we handle</h2>
+        </div>
+        <ul class="more">
+          {
+            others.map((o, i) => (
+              <li class={`more__card is-${o.tint}`} data-reveal="up" style={`--d:${i * 70}ms`}>
+                <a href={url(o.page)}>
+                  <span class="chip" aria-hidden="true">
+                    <Icon name={o.icon as any} size={19} />
+                  </span>
+                  <h3>{o.label}</h3>
+                  <p>{o.blurb}</p>
+                  <span class="more__go">
+                    <span data-t="sp.open">Open</span>
+                    <Icon name="arrow-up-right" size={13} />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <FinalCta />
+    <SiteFooter />
+  </div>
+</BaseLayout>
+
+<style>
+  /* ── hero ───────────────────────────────────────────────── */
+  .top {
+    padding-block: clamp(1.5rem, 1rem + 2vw, 2.5rem) clamp(2.5rem, 1.7rem + 3.2vw, 4rem);
+    background:
+      radial-gradient(58% 80% at 8% 0%, rgba(135, 83, 233, 0.1), transparent 60%),
+      radial-gradient(52% 70% at 95% 10%, rgba(230, 75, 135, 0.09), transparent 62%),
+      linear-gradient(180deg, var(--lav), #ffffff 80%);
+  }
+
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+  }
+
+  .crumbs a:hover {
+    color: var(--purple);
+  }
+
+  .crumbs [aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .top__grid {
+    display: grid;
+    gap: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+    align-items: start;
+    margin-top: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  }
+
+  .top__chip {
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 15px;
+  }
+
+  .top__h1 {
+    margin-top: 1.1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    max-width: 18ch;
+  }
+
+  .top__lede {
+    margin-top: 1.1rem;
+    max-width: 52ch;
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  .top__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.8rem;
+  }
+
+  /* ── on-this-page card ──────────────────────────────────── */
+  .card {
+    padding: 1.3rem 1.4rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card__label {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .card__jump {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 0.8rem;
+  }
+
+  .card__jump a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.7rem;
+    border-radius: 11px;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+
+  .card__jump a:hover {
+    background: var(--lav);
+    color: var(--purple);
+  }
+
+  .card__jump b {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card__foot {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+
+  .card__foot :global(svg) {
+    color: var(--green);
+  }
+
+  /* ── service items ──────────────────────────────────────── */
+  .items {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem 1.5rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    scroll-margin-top: 7rem;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
+
+  .sec--grey .item {
+    background: #ffffff;
+  }
+
+  .item:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+    border-color: rgba(135, 83, 233, 0.3);
+  }
+
+  .item__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .item__note {
+    margin-top: 0.45rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .item__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--purple);
+  }
+
+  .item__go:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ── steps ──────────────────────────────────────────────── */
+  .steps {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  }
+
+  .step {
+    padding: 1.6rem;
+    border-radius: 16px;
+    color: #ffffff;
+    box-shadow: var(--shadow);
+  }
+
+  .step--0 { background: var(--grad-1); }
+  .step--1 { background: var(--grad-2); }
+  .step--2 { background: var(--grad-4); }
+
+  .step__n {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.22);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .step h3 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .step p {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  /* ── feature strip ──────────────────────────────────────── */
+  .feat {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+    padding: 1.5rem 1.6rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .feat__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--ink);
+  }
+
+  .feat__body {
+    margin-top: 0.4rem;
+    max-width: 60ch;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  /* ── other groups ───────────────────────────────────────── */
+  .more {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  }
+
+  .more__card a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+
+  .more__card a:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+
+  .more__card h3 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .more__card p {
+    margin-top: 0.45rem;
+    margin-bottom: 1.1rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .more__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--purple);
+  }
+
+  /* ── breakpoints ────────────────────────────────────────── */
+  @media (min-width: 620px) {
+    .items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .steps,
+    .more {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .top__grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    }
+
+    .card {
+      position: sticky;
+      top: 6.5rem;
+      justify-self: end;
+      width: min(100%, 22rem);
+    }
+
+    .feat {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .items {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

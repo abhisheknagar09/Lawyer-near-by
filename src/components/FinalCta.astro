@@ -1,0 +1,79 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+interface Props {
+  /** heading override; the homepage keeps the default */
+  heading?: string;
+  lede?: string;
+  /** translation keys, so the language bar reaches this copy */
+  headingKey?: string;
+  ledeKey?: string;
+}
+
+const {
+  heading = 'Tell us what happened, in your own words',
+  lede = 'No jargon needed. We work out what matters, and tell you what your options actually cost.',
+  headingKey = 'cl.h2',
+  ledeKey = 'cl.lede',
+} = Astro.props;
+
+const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+---
+
+<section class="close" id="contact">
+  <div class="shell close__in">
+    <p class="kick" data-reveal="up" data-t="cl.kick">Get started</p>
+    <h2 class="h2 close__h2" data-reveal="up" style="--d:80ms" data-t={headingKey}>{heading}</h2>
+    <p class="close__lede" data-reveal="up" style="--d:160ms" data-t={ledeKey}>{lede}</p>
+    <div class="close__acts stack-cta" data-reveal="up" style="--d:240ms">
+      <a class="cta cta--grad" href={telHref}>
+        <Icon name="phone" size={16} />
+        <span data-t="h.call">Call</span>&nbsp;{site.phone}
+      </a>
+      <a class="cta cta--white" href={`mailto:${site.email}`}>
+        <Icon name="mail" size={16} />
+        {site.email}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .close {
+    background:
+      radial-gradient(55% 90% at 10% 10%, rgba(230, 75, 135, 0.12), transparent 62%),
+      radial-gradient(55% 90% at 90% 90%, rgba(87, 152, 245, 0.13), transparent 62%),
+      var(--lav);
+    border-top: 1px solid var(--line);
+  }
+
+  .close__in {
+    padding-block: clamp(3.25rem, 2.2rem + 3.8vw, 5.5rem);
+    text-align: center;
+  }
+
+  .close :global(.kick) {
+    margin-inline: auto;
+  }
+
+  .close__h2 {
+    max-width: 22ch;
+    margin-inline: auto;
+  }
+
+  .close__lede {
+    max-width: 52ch;
+    margin: 1rem auto 0;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+
+  .close__acts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 1.9rem;
+  }
+</style>

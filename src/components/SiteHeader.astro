@@ -2,6 +2,7 @@
 import Icon from './Icon.astro';
 import { languages, menus, plainNav } from '../data/services';
 import { dicts } from '../data/i18n';
+import { url } from '../lib/url';
 import { site } from '../data/site';
 
 /**
@@ -37,7 +38,7 @@ const socials = [
         <span data-t="hd.promo">Call an advocate directly, or schedule it —</span>
         <strong><span data-t="hd.promoPrice">₹50 for 30 minutes.</span></strong>
       </p>
-      <a class="promo__cta" href="#consultation">
+      <a class="promo__cta" href={url('/#consultation')}>
         <span data-t="hd.promoCta">See the consultation</span> <Icon name="arrow-up-right" size={13} />
       </a>
       <button class="promo__x" type="button" aria-label="Dismiss announcement" data-promo-x>
@@ -90,7 +91,7 @@ const socials = [
   <!-- ══ tier 3 · main, sticky ════════════════════════════ -->
   <div class="main" data-mainbar>
     <div class="shell main__in">
-      <a class="brand" href="#top" aria-label={`${site.name}, back to top`}>
+      <a class="brand" href={url('/')} aria-label={`${site.name}, home`}>
         <span class="brand__mark" aria-hidden="true"><Icon name="scale" size={17} /></span>
         <span>
           <span class="brand__name">{site.name}</span>
@@ -103,7 +104,7 @@ const socials = [
           menus.map((group) => (
             <details class="mm" data-mm>
               <summary class="nav__item">
-                {group.label}
+                <span data-t={group.labelKey}>{group.label}</span>
                 <Icon name="chevron-down" size={14} />
               </summary>
 
@@ -113,10 +114,11 @@ const socials = [
                     <span class="mm__icon" aria-hidden="true">
                       <Icon name={group.icon as any} size={19} />
                     </span>
-                    <p class="mm__title">{group.label}</p>
+                    <p class="mm__title" data-t={group.labelKey}>{group.label}</p>
                     <p class="mm__blurb">{group.blurb}</p>
-                    <a class="mm__open" href={group.href}>
-                      Open on this page <Icon name="arrow-up-right" size={13} />
+                    <a class="mm__open" href={url(group.page)}>
+                      <span data-t="sp.openPage">Open the full page</span>
+                      <Icon name="arrow-up-right" size={13} />
                     </a>
                   </div>
 
@@ -128,9 +130,7 @@ const socials = [
                         <ul class="mm__list">
                           {col.items.map((item) => (
                             <li>
-                              <a href={group.leafHref} data-service={item.slug}>
-                                {item.label}
-                              </a>
+                              <a href={`${url(group.page)}#${item.slug}`}>{item.label}</a>
                             </li>
                           ))}
                         </ul>
@@ -140,7 +140,12 @@ const socials = [
 
                   {
                     group.feature && (
-                      <a class="mm__feat" href={group.feature.href}>
+                      <a
+                        class="mm__feat"
+                        href={group.feature.href.startsWith('#')
+                          ? url(group.page) + group.feature.href
+                          : url(group.feature.href)}
+                      >
                         <p class="mm__feat-title">{group.feature.title}</p>
                         <p class="mm__feat-body">{group.feature.body}</p>
                         <span class="mm__feat-cta">
@@ -155,7 +160,13 @@ const socials = [
           ))
         }
 
-        {plainNav.map((item) => <a class="nav__item nav__item--plain" href={item.href}>{item.label}</a>)}
+        {
+          plainNav.map((item) => (
+            <a class="nav__item nav__item--plain" href={url(item.href)} data-t={item.key}>
+              {item.label}
+            </a>
+          ))
+        }
       </nav>
 
       <a class="main__cta" href="#contact">
@@ -171,17 +182,21 @@ const socials = [
             menus.map((group) => (
               <details class="m__group">
                 <summary>
-                  {group.label}
+                  <span data-t={group.labelKey}>{group.label}</span>
                   <Icon name="chevron-down" size={14} />
                 </summary>
                 <div class="m__cols">
+                  <a class="m__all" href={url(group.page)}>
+                    <span data-t="sp.openPage">Open the full page</span>
+                    <Icon name="arrow-up-right" size={14} />
+                  </a>
                   {group.columns.map((col) => (
                     <div>
                       <p class="m__head">{col.heading}</p>
                       <ul>
                         {col.items.map((item) => (
                           <li>
-                            <a href={group.leafHref}>{item.label}</a>
+                            <a href={`${url(group.page)}#${item.slug}`}>{item.label}</a>
                           </li>
                         ))}
                       </ul>
@@ -192,8 +207,8 @@ const socials = [
             ))
           }
           <ul class="m__plain">
-            {plainNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-            <li><a href="#contact">Book a call</a></li>
+            {plainNav.map((item) => <li><a href={url(item.href)} data-t={item.key}>{item.label}</a></li>)}
+            <li><a href="#contact" data-t="hd.book">Book a call</a></li>
           </ul>
         </div>
       </details>
@@ -794,6 +809,16 @@ const socials = [
     padding: 0.3rem 0;
     font-size: 0.875rem;
     color: var(--ink-2);
+  }
+
+  .m__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--purple);
   }
 
   .m__plain {

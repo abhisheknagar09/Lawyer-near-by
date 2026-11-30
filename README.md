@@ -16,36 +16,53 @@ Static output, no runtime framework, no backend.
 
 ```
 src/
-  data/site.ts            all page copy (nav, services, cases, FAQs, …)
-  data/services.ts        the service taxonomy behind the header's mega menus
-  styles/global.css       base tokens + shared atoms (.btn, .eyebrow, .panel)
+  data/site.ts            page copy: stats, practice cards, cases, process, FAQs
+  data/services.ts        the four service groups: menus AND detail pages, one source
+  data/i18n.ts            page copy in Hindi, Marathi, Gujarati, Tamil, Bengali
+  styles/global.css       design tokens, reset, .shell
+  styles/ui.css           shared page furniture: .sec, .kick, .h2, .cta, .chip, .tag
   styles/motion.css       reveal, marquee and float utilities
   lib/url.ts              builds internal URLs that survive a sub-path
-  layouts/BaseLayout.astro  the only layout: head, theme class, motion scripts
+  layouts/BaseLayout.astro
   components/
-    Icon.astro            inline SVG icon set, strokes inherit currentColor
-    SiteHeader.astro      promo strip + language/utility bar + sticky mega-menu header
-    SmoothScroll.astro    eased wheel scrolling + gliding in-page links
-  pages/index.astro       the whole homepage, markup and styles together
-public/images/            photography and cut-out artwork
+    Icon.astro            inline SVG icon set
+    SiteHeader.astro      promo strip + language bar + sticky mega-menu header
+    FinalCta.astro        the pastel call-or-email band every page ends on
+    SiteFooter.astro
+    SmoothScroll.astro
+  pages/
+    index.astro           the homepage
+    services/[slug].astro one template, four pages
+public/images/
 ```
 
-`src/pages/index.astro` holds the hero and every section with their styles;
-the three-tier header lives in `SiteHeader.astro`, fed by `services.ts`.
+Eleven components from an earlier green design still sit in `src/components/`
+and nothing imports them (`About`, `Cases`, `Consultation`, `Contact`, `Faq`,
+`Footer`, `Header`, `Hero`, `Process`, `Services`, `Testimonials`). Delete them
+when you are sure none will be reused.
 
-Honest limits of the header, by design: the language switcher records a
-preference and translates nothing (real localisation needs translated
-content); there is no "get the app" button because there is no app, and no
-account icon because there are no accounts. The thirty practice areas are
-each meant to get a detail page — until then their menu links land on the
-matching homepage section, set per group by `leafHref` in `services.ts`, and
-the social links point at the platform homepages until real profiles exist.
+## Service pages
 
-**Eleven components are left over from an earlier green design and nothing
-imports them** — `About`, `Cases`, `Consultation`, `Contact`, `Faq`, `Footer`,
-`Header`, `Hero`, `Process`, `Services`, `Testimonials`. They do not ship in a
-build. Delete them when you are sure none will be reused; git history keeps
-them either way.
+Each of the four groups in the header has its own page:
+
+| Route                        | Group           |
+| ---------------------------- | --------------- |
+| `/services/consultation/`    | Consultation    |
+| `/services/documentation/`   | Documentation   |
+| `/services/startup/`         | Startup         |
+| `/services/business-growth/` | Business growth |
+
+`src/pages/services/[slug].astro` is one template; `getStaticPaths` builds a
+page per entry in `menus` from `src/data/services.ts`. That file is the single
+source for both the mega menus and the pages: every item carries a `note` the
+menus omit and the pages show, and every item has an `id` so a menu link lands
+on its own card (`/services/consultation/#cheque-bounce-matters`).
+
+A page runs: breadcrumb, hero with a sticky "on this page" card, one section
+per column of items, the three steps of the group as gradient cards, its
+feature card, the other three groups, the final CTA and the footer.
+
+The item notes say what a service covers, not what it will achieve.
 
 ## Design identity
 
@@ -53,8 +70,9 @@ White-first and minimal, with pink and purple gradient highlights. Light grey
 and soft lavender alternate the sections; dark charcoal carries the type.
 Plus Jakarta Sans for headings and UI, Inter for running text.
 
-Tokens live on `body.theme-light`, in an `is:global` block inside
-`src/pages/index.astro`. `BaseLayout` puts that class on `<body>`.
+Tokens live in `src/styles/global.css` on `:root` (and again on
+`body.theme-light`), so every page gets them. `src/styles/ui.css` carries the
+furniture built from them and is imported by each page.
 
 | Token      | Value     | Used for                          |
 | ---------- | --------- | --------------------------------- |
@@ -150,7 +168,11 @@ dictionary keeps its English text, which makes a partial translation degrade
 to a mixed page rather than a broken one. The choice is remembered per viewer
 in `localStorage`, wrapped in try/catch like all storage here.
 
-All five languages currently cover all 123 translatable nodes.
+All five languages cover every translatable node on the homepage. On the
+service pages only the shared chrome is translated (header, breadcrumb, CTAs,
+footer, "ask about this"); the item titles and notes, the page headings and
+the steps are English in every language. Translating those is the next step
+if the pages are to read fully in Hindi and the rest.
 
 **The translations have not been reviewed by a native speaker.** Legal wording
 carries real consequences — have each language checked before launch. This is

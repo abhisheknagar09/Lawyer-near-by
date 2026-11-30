@@ -1,0 +1,188 @@
+/* ============================================================
+   Shared page furniture — used by the homepage and every
+   service detail page, so they stay one design.
+   Tokens come from body.theme-light (set in BaseLayout).
+   ============================================================ */
+
+.pg {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.sec {
+  padding-block: clamp(3rem, 2rem + 3.6vw, 5.5rem);
+}
+
+.sec--grey {
+  background: var(--bg-2);
+}
+
+.sec--lav {
+  background: var(--lav);
+}
+
+/* --- gradient eyebrow --- */
+.kick {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: var(--grad-1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--pink);
+  width: fit-content;
+}
+
+.h2 {
+  margin-top: 0.8rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 1.2rem + 1.9vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* --- two-column heading / body --- */
+.split {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.split__aside,
+.split__body p {
+  color: var(--ink-2);
+  line-height: 1.7;
+}
+
+.split__body .pull {
+  margin-top: 1.25rem;
+  padding-left: 1.1rem;
+  border-left: 3px solid transparent;
+  border-image: var(--grad-1) 1;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+/* --- buttons --- */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.925rem;
+  font-weight: 600;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+    background-color 0.25s var(--ease), border-color 0.25s var(--ease),
+    color 0.25s var(--ease);
+}
+
+.cta:hover {
+  transform: translateY(-2px);
+}
+
+.cta--grad {
+  background: var(--grad-1);
+  color: #ffffff;
+  box-shadow: 0 12px 28px -12px rgba(231, 76, 135, 0.55);
+}
+
+.cta--grad:hover {
+  box-shadow: 0 18px 36px -14px rgba(136, 84, 237, 0.6);
+}
+
+.cta--line {
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+  background: #ffffff;
+}
+
+.cta--line:hover {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+
+.cta--white {
+  background: #ffffff;
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+
+.cta--white:hover {
+  border-color: var(--purple);
+}
+
+/* --- colour-coded icon chips --- */
+.chip {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 13px;
+  color: #ffffff;
+  background: var(--grad-1);
+}
+
+.is-pink > .chip,
+.is-pink .chip { background: var(--grad-1); }
+.is-purple > .chip,
+.is-purple .chip { background: var(--grad-2); }
+.is-blue > .chip,
+.is-blue .chip { background: linear-gradient(100deg, #5798f5, #8854ed); }
+.is-green > .chip,
+.is-green .chip { background: var(--grad-4); }
+.is-orange > .chip,
+.is-orange .chip { background: var(--grad-3); }
+
+/* --- pill labels in the accent set --- */
+.tag {
+  width: fit-content;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(135, 83, 233, 0.1);
+  color: var(--purple);
+}
+
+.is-pink .tag { background: rgba(230, 75, 135, 0.1); color: var(--pink); }
+.is-purple .tag { background: rgba(135, 83, 233, 0.1); color: var(--purple); }
+.is-blue .tag { background: rgba(87, 152, 245, 0.12); color: #3573d4; }
+.is-green .tag { background: rgba(22, 182, 138, 0.12); color: #0d8a68; }
+.is-orange .tag { background: rgba(242, 154, 50, 0.14); color: #c2731a; }
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .split--head {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .split__aside {
+    justify-self: end;
+    text-align: right;
+    max-width: 34ch;
+  }
+}
+
+@media (max-width: 559.9px) {
+  .stack-cta .cta {
+    width: 100%;
+    justify-content: center;
+  }
+}

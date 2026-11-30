@@ -5,6 +5,9 @@ import SiteHeader from '../components/SiteHeader.astro';
 import { cases, faqs, heroStats, process, services, site, testimonials } from '../data/site';
 import { url } from '../lib/url';
 import { callUses } from '../data/services';
+import FinalCta from '../components/FinalCta.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/ui.css';
 
 /**
  * Every piece of visible copy carries a data-t key; src/data/i18n.ts holds
@@ -286,7 +289,7 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
           {
             cases.map((c, i) => (
               <li class={`matter is-${tints[i % tints.length]}`} data-reveal="up" style={`--d:${i * 60}ms`}>
-                <span class="matter__cat" data-t={`cs.${i}c`}>{c.category}</span>
+                <span class="tag" data-t={`cs.${i}c`}>{c.category}</span>
                 <h3 class="matter__title" data-t={`cs.${i}t`}>{c.title}</h3>
                 <span class="matter__date">{c.date}</span>
               </li>
@@ -366,224 +369,12 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
       </div>
     </section>
 
-    <!-- ══ final cta ═══════════════════════════════════════ -->
-    <section class="close" id="contact">
-      <div class="shell close__in">
-        <p class="kick" data-reveal="up" data-t="cl.kick">Get started</p>
-        <h2 class="h2 close__h2" data-reveal="up" style="--d:80ms" data-t="cl.h2">
-          Tell us what happened, in your own words
-        </h2>
-        <p class="close__lede" data-reveal="up" style="--d:160ms" data-t="cl.lede">
-          No jargon needed. We work out what matters, and tell you what your options actually cost.
-        </p>
-        <div class="close__acts" data-reveal="up" style="--d:240ms">
-          <a class="cta cta--grad" href={telHref}>
-            <Icon name="phone" size={16} />
-            <span data-t="h.call">Call</span>&nbsp;{site.phone}
-          </a>
-          <a class="cta cta--white" href={`mailto:${site.email}`}>
-            <Icon name="mail" size={16} />
-            {site.email}
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══ footer ══════════════════════════════════════════ -->
-    <footer class="foot">
-      <div class="shell foot__in">
-        <div class="foot__brand">
-          <p class="foot__name">{site.name}</p>
-          <p class="foot__line">{site.address} · <a href={telHref}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
-        </div>
-        <nav class="foot__nav" aria-label="Footer">
-          <a href="#services" data-t="sv.kick">Practice areas</a>
-          <a href="#consultation" data-t="c.kick">Affordable consultation</a>
-          <a href="#process" data-t="pr.kick">How it works</a>
-          <a href="#faqs" data-t="q.kick">FAQs</a>
-        </nav>
-        <div class="foot__legal">
-          <p>&copy; {new Date().getFullYear()} {site.name} · {site.regulator}</p>
-          <p data-t="ft.legal">General information only, not advice on your specific matter.</p>
-        </div>
-      </div>
-    </footer>
+    <FinalCta />
+    <SiteFooter />
   </div>
 </BaseLayout>
 
-<!-- tokens sit on body so the skip link and focus ring follow the page -->
-<style is:global>
-  body.theme-light {
-    --bg: #ffffff;
-    --bg-2: #f8f9fc;
-    --lav: #f5f1ff;
-    --ink: #252538;
-    --ink-2: #73758a;
-    --line: #ececf2;
-
-    --pink: #e64b87;
-    --purple: #8753e9;
-    --blue: #5798f5;
-    --green: #16b68a;
-    --orange: #f29a32;
-
-    --grad-1: linear-gradient(100deg, #ef4d87, #8854ed);
-    --grad-2: linear-gradient(100deg, #8854ed, #5798f5);
-    --grad-3: linear-gradient(100deg, #f29a32, #ef568b);
-    --grad-4: linear-gradient(100deg, #16b68a, #12afaf);
-
-    --r: 16px;
-    --shadow: 0 14px 40px -18px rgba(37, 37, 56, 0.18);
-
-    --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
-    --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
-
-    /* shared atoms (skip link, focus ring) read these */
-    --c-page: #ffffff;
-    --c-fir: #252538;
-    --c-fir-deep: #17172a;
-    --c-on-fir: #ffffff;
-    --c-ink: #252538;
-    --c-ink-soft: #73758a;
-    --c-ink-faint: #9b9db0;
-  }
-
-  body.theme-light :focus-visible {
-    outline-color: var(--purple);
-  }
-</style>
-
 <style>
-  .pg {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-body);
-  }
-
-  .sec {
-    padding-block: clamp(3rem, 2rem + 3.6vw, 5.5rem);
-  }
-
-  .sec--grey {
-    background: var(--bg-2);
-  }
-
-  .sec--lav {
-    background: var(--lav);
-  }
-
-  /* ── shared atoms ─────────────────────────────────────── */
-  .kick {
-    font-family: var(--font-display);
-    font-size: var(--fs-micro, 0.75rem);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    background: var(--grad-1);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: var(--pink);
-    width: fit-content;
-  }
-
-  .h2 {
-    margin-top: 0.8rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.65rem, 1.2rem + 1.9vw, 2.6rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-    color: var(--ink);
-  }
-
-  .split {
-    display: grid;
-    gap: 1.5rem;
-  }
-
-  .split__aside,
-  .split__body p {
-    color: var(--ink-2);
-    line-height: 1.7;
-  }
-
-  .split__body .pull {
-    margin-top: 1.25rem;
-    padding-left: 1.1rem;
-    border-left: 3px solid transparent;
-    border-image: var(--grad-1) 1;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.1rem;
-    color: var(--ink);
-  }
-
-  .cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.85rem 1.5rem;
-    border-radius: 999px;
-    font-family: var(--font-display);
-    font-size: 0.925rem;
-    font-weight: 600;
-    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
-      background-color 0.25s var(--ease);
-  }
-
-  .cta:hover {
-    transform: translateY(-2px);
-  }
-
-  .cta--grad {
-    background: var(--grad-1);
-    color: #ffffff;
-    box-shadow: 0 12px 28px -12px rgba(231, 76, 135, 0.55);
-  }
-
-  .cta--grad:hover {
-    box-shadow: 0 18px 36px -14px rgba(136, 84, 237, 0.6);
-  }
-
-  .cta--line {
-    border: 1.5px solid var(--line);
-    color: var(--ink);
-    background: #ffffff;
-  }
-
-  .cta--line:hover {
-    border-color: var(--purple);
-    color: var(--purple);
-  }
-
-  .cta--white {
-    background: #ffffff;
-    color: var(--ink);
-    border: 1.5px solid var(--line);
-  }
-
-  .cta--white:hover {
-    border-color: var(--purple);
-  }
-
-  /* colour-coded icon chips */
-  .chip {
-    display: grid;
-    place-items: center;
-    width: 2.7rem;
-    height: 2.7rem;
-    border-radius: 13px;
-    color: #ffffff;
-    background: var(--grad-1);
-  }
-
-  .is-pink .chip { background: var(--grad-1); }
-  .is-purple .chip { background: var(--grad-2); }
-  .is-blue .chip { background: linear-gradient(100deg, #5798f5, #8854ed); }
-  .is-green .chip { background: var(--grad-4); }
-  .is-orange .chip { background: var(--grad-3); }
-
   /* ── hero ─────────────────────────────────────────────── */
   .hero {
     position: relative;
@@ -1080,23 +871,6 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
     box-shadow: var(--shadow);
   }
 
-  .matter__cat {
-    width: fit-content;
-    padding: 0.28rem 0.7rem;
-    border-radius: 999px;
-    font-family: var(--font-display);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .is-pink .matter__cat { background: rgba(230, 75, 135, 0.1); color: var(--pink); }
-  .is-purple .matter__cat { background: rgba(135, 83, 233, 0.1); color: var(--purple); }
-  .is-blue .matter__cat { background: rgba(87, 152, 245, 0.12); color: #3573d4; }
-  .is-green .matter__cat { background: rgba(22, 182, 138, 0.12); color: #0d8a68; }
-  .is-orange .matter__cat { background: rgba(242, 154, 50, 0.14); color: #c2731a; }
-
   .matter__title {
     font-family: var(--font-display);
     font-weight: 700;
@@ -1264,98 +1038,6 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
     padding: 0 1.25rem 1.25rem;
     font-size: 0.9rem;
     line-height: 1.7;
-    color: var(--ink-2);
-  }
-
-  /* ── final cta ────────────────────────────────────────── */
-  .close {
-    background:
-      radial-gradient(55% 90% at 10% 10%, rgba(230, 75, 135, 0.12), transparent 62%),
-      radial-gradient(55% 90% at 90% 90%, rgba(87, 152, 245, 0.13), transparent 62%),
-      var(--lav);
-    border-top: 1px solid var(--line);
-  }
-
-  .close__in {
-    padding-block: clamp(3.25rem, 2.2rem + 3.8vw, 5.5rem);
-    text-align: center;
-  }
-
-  .close .kick {
-    margin-inline: auto;
-  }
-
-  .close__h2 {
-    max-width: 22ch;
-    margin-inline: auto;
-  }
-
-  .close__lede {
-    max-width: 52ch;
-    margin: 1rem auto 0;
-    color: var(--ink-2);
-    line-height: 1.7;
-  }
-
-  .close__acts {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.8rem;
-    margin-top: 1.9rem;
-  }
-
-  /* ── footer ───────────────────────────────────────────── */
-  .foot {
-    background: #ffffff;
-  }
-
-  .foot__in {
-    display: grid;
-    gap: 1.5rem;
-    padding-block: 2.25rem;
-  }
-
-  .foot__name {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.05rem;
-    color: var(--ink);
-  }
-
-  .foot__line {
-    margin-top: 0.35rem;
-    font-size: 0.875rem;
-    color: var(--ink-2);
-  }
-
-  .foot__line a:hover {
-    color: var(--purple);
-  }
-
-  .foot__nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.5rem;
-  }
-
-  .foot__nav a {
-    font-family: var(--font-display);
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .foot__nav a:hover {
-    color: var(--purple);
-  }
-
-  .foot__legal {
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line);
-    display: grid;
-    gap: 0.3rem;
-    font-size: 0.78rem;
     color: var(--ink-2);
   }
 

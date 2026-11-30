@@ -1,0 +1,85 @@
+---
+import { site } from '../data/site';
+import { url } from '../lib/url';
+import { menus } from '../data/services';
+
+const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="shell foot__in">
+    <div class="foot__brand">
+      <p class="foot__name">{site.name}</p>
+      <p class="foot__line">
+        {site.address} · <a href={telHref}>{site.phone}</a> ·
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+    </div>
+
+    <nav class="foot__nav" aria-label="Footer">
+      {menus.map((m) => <a href={url(m.page)} data-t={m.labelKey}>{m.label}</a>)}
+      <a href={url('/')} data-t="ft.home">Home</a>
+    </nav>
+
+    <div class="foot__legal">
+      <p>&copy; {year} {site.name} · {site.regulator}</p>
+      <p data-t="ft.legal">General information only, not advice on your specific matter.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    background: #ffffff;
+  }
+
+  .foot__in {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 2.25rem;
+  }
+
+  .foot__name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .foot__line {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
+
+  .foot__line a:hover {
+    color: var(--purple);
+  }
+
+  .foot__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+  }
+
+  .foot__nav a {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .foot__nav a:hover {
+    color: var(--purple);
+  }
+
+  .foot__legal {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+</style>
