@@ -7,7 +7,7 @@ import { site } from '../data/site';
 
 /**
  * The three-tier header:
- *   1. promo strip — one announcement, dismissible
+ *   1. promo strip — one announcement, always shown
  *   2. utility bar — consultation languages, support line, social links
  *   3. main bar    — brand, mega menus, book-a-call; sticky
  *
@@ -29,9 +29,8 @@ const socials = [
 ] as const;
 ---
 
-<header class="hdr">
-  <!-- ══ tier 1 · promo ═══════════════════════════════════ -->
-  <div class="promo" data-promo>
+<!-- ══ tier 1 · promo ═══════════════════════════════════ -->
+<div class="promo" data-promo>
     <div class="shell promo__in">
       <p class="promo__msg">
         <span class="promo__new">New</span>
@@ -41,14 +40,11 @@ const socials = [
       <a class="promo__cta" href={url('/#consultation')}>
         <span data-t="hd.promoCta">See the consultation</span> <Icon name="arrow-up-right" size={13} />
       </a>
-      <button class="promo__x" type="button" aria-label="Dismiss announcement" data-promo-x>
-        <Icon name="plus" size={15} />
-      </button>
     </div>
   </div>
 
-  <!-- ══ tier 2 · utility ═════════════════════════════════ -->
-  <div class="util">
+<!-- ══ tier 2 · utility ═════════════════════════════════ -->
+<div class="util">
     <div class="shell util__in">
       <script type="application/json" id="lnb-i18n" set:html={dictJson} is:inline />
 
@@ -88,8 +84,8 @@ const socials = [
     </div>
   </div>
 
-  <!-- ══ tier 3 · main, sticky ════════════════════════════ -->
-  <div class="main" data-mainbar>
+<!-- ══ tier 3 · main, sticky ════════════════════════════ -->
+<header class="main" data-mainbar>
     <div class="shell main__in">
       <a class="brand" href={url('/')} aria-label={`${site.name}, home`}>
         <span class="brand__mark" aria-hidden="true"><Icon name="scale" size={17} /></span>
@@ -213,26 +209,9 @@ const socials = [
         </div>
       </details>
     </div>
-  </div>
 </header>
 
 <script>
-  // --- promo strip: dismissed for this tab only ---------------------------
-  // sessionStorage, not localStorage: a new tab or a return visit shows the
-  // strip again, so a promotion is never hidden from someone for good.
-  const promo = document.querySelector<HTMLElement>('[data-promo]');
-  if (promo) {
-    try {
-      if (sessionStorage.getItem('lnb-promo-dismissed') === '1') promo.hidden = true;
-    } catch {}
-    promo.querySelector('[data-promo-x]')?.addEventListener('click', () => {
-      promo.hidden = true;
-      try {
-        sessionStorage.setItem('lnb-promo-dismissed', '1');
-      } catch {}
-    });
-  }
-
   // --- language switching -------------------------------------------------
   // English is in the HTML, so the page reads correctly before this runs and
   // with JavaScript off. Choosing a language swaps the text of every element
@@ -305,10 +284,6 @@ const socials = [
 </script>
 
 <style>
-  .hdr {
-    background: #ffffff;
-  }
-
   /* ══ tier 1 · promo ═════════════════════════════════════ */
   .promo {
     background: var(--grad-1);
@@ -322,7 +297,6 @@ const socials = [
     gap: 0.4rem 1rem;
     flex-wrap: wrap;
     padding-block: 0.55rem;
-    position: relative;
   }
 
   .promo__msg {
@@ -360,26 +334,6 @@ const socials = [
   .promo__cta:hover {
     background: #ffffff;
     color: var(--ink);
-  }
-
-  .promo__x {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    translate: 0 -50%;
-    display: grid;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    color: rgba(255, 255, 255, 0.75);
-  }
-
-  .promo__x :global(svg) {
-    rotate: 45deg; /* the plus glyph becomes a close mark */
-  }
-
-  .promo__x:hover {
-    color: #ffffff;
   }
 
   /* ══ tier 2 · utility ═══════════════════════════════════ */
@@ -863,7 +817,6 @@ const socials = [
   @media (max-width: 1039.9px) {
     .promo__in {
       justify-content: flex-start;
-      padding-right: 2.2rem;
     }
   }
 </style>
