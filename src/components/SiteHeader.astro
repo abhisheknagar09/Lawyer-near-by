@@ -217,16 +217,18 @@ const socials = [
 </header>
 
 <script>
-  // --- promo strip: shown unless this viewer dismissed it before ----------
+  // --- promo strip: dismissed for this tab only ---------------------------
+  // sessionStorage, not localStorage: a new tab or a return visit shows the
+  // strip again, so a promotion is never hidden from someone for good.
   const promo = document.querySelector<HTMLElement>('[data-promo]');
   if (promo) {
     try {
-      if (localStorage.getItem('lnb-promo-dismissed') === '1') promo.hidden = true;
+      if (sessionStorage.getItem('lnb-promo-dismissed') === '1') promo.hidden = true;
     } catch {}
     promo.querySelector('[data-promo-x]')?.addEventListener('click', () => {
       promo.hidden = true;
       try {
-        localStorage.setItem('lnb-promo-dismissed', '1');
+        sessionStorage.setItem('lnb-promo-dismissed', '1');
       } catch {}
     });
   }
