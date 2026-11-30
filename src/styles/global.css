@@ -78,7 +78,7 @@ body.theme-light :focus-visible {
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(var(--hdr-h, 10rem) + 1rem);
 }
 
 body {

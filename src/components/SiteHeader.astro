@@ -29,6 +29,7 @@ const socials = [
 ] as const;
 ---
 
+<div class="hdr" data-hdr>
 <!-- ══ tier 1 · promo ═══════════════════════════════════ -->
 <div class="promo" data-promo>
     <div class="shell promo__in">
@@ -210,6 +211,7 @@ const socials = [
       </details>
     </div>
 </header>
+</div>
 
 <script>
   // --- language switching -------------------------------------------------
@@ -274,12 +276,22 @@ const socials = [
     if (e.key === 'Escape') dds.forEach((dd) => (dd.open = false));
   });
 
-  // --- a shadow on the sticky bar once the page has moved -----------------
+  // --- a shadow on the bar once the page has moved ------------------------
   const bar = document.querySelector<HTMLElement>('[data-mainbar]');
   if (bar) {
     const set = () => bar.classList.toggle('is-stuck', window.scrollY > 2);
     set();
     window.addEventListener('scroll', set, { passive: true });
+  }
+
+  // --- anchor jumps must land below the stuck header, whatever its height ---
+  const hdr = document.querySelector<HTMLElement>('[data-hdr]');
+  if (hdr) {
+    const measure = () =>
+      document.documentElement.style.setProperty('--hdr-h', `${hdr.offsetHeight}px`);
+    measure();
+    window.addEventListener('resize', measure);
+    if (document.fonts) document.fonts.ready.then(measure);
   }
 </script>
 
@@ -427,10 +439,17 @@ const socials = [
   }
 
   /* ══ tier 3 · main ══════════════════════════════════════ */
-  .main {
+  /* all three bars travel together; the wrapper is a direct child of
+     <main>, so it can stick for the whole page */
+  .hdr {
     position: sticky;
     top: 0;
     z-index: 50;
+    background: #ffffff;
+  }
+
+  .main {
+    position: relative; /* the mega menus hang from this bar, not the strip */
     background: #ffffff;
     border-bottom: 1px solid var(--line);
   }
