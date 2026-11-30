@@ -85,12 +85,12 @@ const mailBase = `mailto:${site.email}`;
     <section class="hero">
       <div class="shell hero__in">
         <div class="hero__copy">
-          <p class="kick" data-reveal="up">Consultation call · ₹50 for 30 minutes</p>
+          <p class="kick" data-reveal="up" data-t="bk.kick">Consultation call · ₹50 for 30 minutes</p>
           <h1 class="hero__h1 lines">
-            <span class="line" style="--d:100ms"><span>Talk to a verified</span></span>
-            <span class="line" style="--d:210ms"><span class="hero__grad">advocate, by call.</span></span>
+            <span class="line" style="--d:100ms"><span data-t="bk.l0">Talk to a verified</span></span>
+            <span class="line" style="--d:210ms"><span class="hero__grad" data-t="bk.l1">advocate, by call.</span></span>
           </h1>
-          <p class="hero__lede" data-reveal="up" style="--d:420ms">
+          <p class="hero__lede" data-reveal="up" style="--d:420ms" data-t="bk.hl">
             Pick what the call is about and when suits you. Then call us, or send the request on
             WhatsApp or email and we confirm your advocate. Audio, video, or in person where
             available — same half hour, same ₹50.
@@ -99,7 +99,7 @@ const mailBase = `mailto:${site.email}`;
           <ul class="hero__trust" data-reveal="up" style="--d:520ms">
             <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="f.3">Bar Council verified</span></li>
             <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="cb.lock">Privileged and confidential</span></li>
-            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span>No obligation to continue</span></li>
+            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="bk.noob">No obligation to continue</span></li>
           </ul>
         </div>
 
@@ -108,41 +108,41 @@ const mailBase = `mailto:${site.email}`;
           <div class="book__top">
             <span class="book__ring" aria-hidden="true"><Icon name="phone-call" size={19} /></span>
             <div>
-              <p class="book__kind" id="book-h">Book your call</p>
-              <p class="book__sub">Two choices, then one tap</p>
+              <p class="book__kind" id="book-h" data-t="bk.title">Book your call</p>
+              <p class="book__sub" data-t="bk.sub">Two choices, then one tap</p>
             </div>
-            <span class="book__len"><Icon name="clock" size={13} /> 30 min · ₹50</span>
+            <span class="book__len"><Icon name="clock" size={13} /> <span data-t="bk.len">30 min · ₹50</span></span>
           </div>
 
           <div class="book__body">
-            <p class="book__q"><b>1</b> What is it about?</p>
+            <p class="book__q"><b>1</b> <span data-t="bk.q1">What is it about?</span></p>
             <div class="chips" role="group" aria-label="Matter">
               {
                 matters.map((m, i) => (
                   <button class:list={['chipbtn', { 'is-on': i === 0 }]} type="button" data-matter={m.label} aria-pressed={i === 0 ? 'true' : 'false'}>
                     <Icon name={m.icon as any} size={13} />
-                    {m.label}
+                    <span data-t={`bk.m${i}`}>{m.label}</span>
                   </button>
                 ))
               }
             </div>
 
-            <p class="book__q"><b>2</b> When suits you?</p>
+            <p class="book__q"><b>2</b> <span data-t="bk.q2">When suits you?</span></p>
             <div class="chips" role="group" aria-label="Preferred time">
               {
                 times.map((t, i) => (
                   <button class:list={['chipbtn', { 'is-on': i === 0 }]} type="button" data-time={t} aria-pressed={i === 0 ? 'true' : 'false'}>
-                    {t}
+                    <span data-t={`bk.t${i}`}>{t}</span>
                   </button>
                 ))
               }
             </div>
 
-            <p class="book__q"><b>3</b> Book it</p>
+            <p class="book__q"><b>3</b> <span data-t="bk.q3">Book it</span></p>
             <div class="book__acts">
               <a class="cta cta--grad" href={telHref} data-call>
                 <Icon name="phone" size={15} />
-                <span>Call now</span>
+                <span data-t="bk.callnow">Call now</span>
               </a>
               <a class="cta cta--line" href={waBase} rel="noopener" data-wa>
                 <Icon name="whatsapp" size={15} />
@@ -150,7 +150,7 @@ const mailBase = `mailto:${site.email}`;
               </a>
               <a class="cta cta--line" href={mailBase} data-mail>
                 <Icon name="mail" size={15} />
-                <span>Email</span>
+                <span data-t="bk.email">Email</span>
               </a>
             </div>
             <p class="book__preview" aria-live="polite" data-preview></p>
@@ -158,7 +158,7 @@ const mailBase = `mailto:${site.email}`;
 
           <p class="book__foot">
             <Icon name="shield" size={12} />
-            Nothing is sent until you tap. No account, no payment on this page.
+            <span data-t="bk.foot">Nothing is sent until you tap. No account, no payment on this page.</span>
           </p>
         </aside>
       </div>
@@ -168,8 +168,8 @@ const mailBase = `mailto:${site.email}`;
     <div class="strip">
       <ul class="shell strip__list">
         <li><Icon name="shield" size={17} /> <span data-t="inc.3">Bar Council verified advocates</span></li>
-        <li><Icon name="wallet" size={17} /> <span>₹50 for up to 30 minutes</span></li>
-        <li><Icon name="globe" size={17} /> <span>{languages.length} languages</span></li>
+        <li><Icon name="wallet" size={17} /> <span data-t="bk.s1">₹50 for up to 30 minutes</span></li>
+        <li><Icon name="globe" size={17} /> <span>{languages.length} <span data-t="bk.s2">languages</span></span></li>
         <li><Icon name="check" size={17} /> <span data-t="cb.lock">Privileged and confidential</span></li>
       </ul>
     </div>
@@ -179,16 +179,16 @@ const mailBase = `mailto:${site.email}`;
       <div class="shell">
         <div class="centre" data-reveal="up">
           <p class="kick" data-t="pr.kick">How it works</p>
-          <h2 class="h2">How a consultation call works</h2>
-          <p class="lede">Book once, then talk with an advocate who works in that area. You control what you talk about and what you spend.</p>
+          <h2 class="h2" data-t="bk.howh">How a consultation call works</h2>
+          <p class="lede" data-t="bk.howl">Book once, then talk with an advocate who works in that area. You control what you talk about and what you spend.</p>
         </div>
         <ol class="steps">
           {
             steps.map((s, i) => (
               <li class={`step step--${i}`} data-reveal="up" style={`--d:${i * 90}ms`}>
                 <span class="step__n" aria-hidden="true">{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
+                <h3 data-t={`bk.st${i}t`}>{s.title}</h3>
+                <p data-t={`bk.st${i}b`}>{s.body}</p>
               </li>
             ))
           }
@@ -200,23 +200,23 @@ const mailBase = `mailto:${site.email}`;
     <section class="sec sec--grey" id="ways">
       <div class="shell">
         <div class="centre" data-reveal="up">
-          <p class="kick">Three ways to talk</p>
-          <h2 class="h2">The same half hour, however you take it</h2>
-          <p class="lede">One price for all three. Pick the one that fits the matter, not the one that costs less — there is no difference.</p>
+          <p class="kick" data-t="bk.wk">Three ways to talk</p>
+          <h2 class="h2" data-t="bk.wh">The same half hour, however you take it</h2>
+          <p class="lede" data-t="bk.wl">One price for all three. Pick the one that fits the matter, not the one that costs less — there is no difference.</p>
         </div>
         <ul class="modes">
           {
             modes.map((m, i) => (
               <li class={`mode tilt is-${m.tint}`} data-reveal="up" style={`--d:${i * 80}ms`}>
                 <span class="chip" aria-hidden="true"><Icon name={m.icon as any} size={19} /></span>
-                <h3>{m.title}</h3>
-                <p class="mode__body">{m.body}</p>
+                <h3 data-t={`bk.md${i}t`}>{m.title}</h3>
+                <p class="mode__body" data-t={`bk.md${i}b`}>{m.body}</p>
                 <ul class="mode__points">
-                  {m.points.map((pt) => (
-                    <li><Icon name="check" size={13} stroke={2.2} /> {pt}</li>
+                  {m.points.map((pt, j) => (
+                    <li><Icon name="check" size={13} stroke={2.2} /> <span data-t={`bk.md${i}p${j}`}>{pt}</span></li>
                   ))}
                 </ul>
-                <p class="mode__price"><b>₹50</b> · up to 30 minutes</p>
+                <p class="mode__price"><b>₹50</b> <span data-t="cb.for">· up to 30 minutes</span></p>
               </li>
             ))
           }
@@ -228,16 +228,16 @@ const mailBase = `mailto:${site.email}`;
     <section class="sec" id="get">
       <div class="shell">
         <div class="centre" data-reveal="up">
-          <p class="kick">Built for real problems</p>
-          <h2 class="h2">Everything you get from one call</h2>
+          <p class="kick" data-t="bk.gk">Built for real problems</p>
+          <h2 class="h2" data-t="bk.gh">Everything you get from one call</h2>
         </div>
         <ul class="gets">
           {
             gets.map((g, i) => (
               <li class={`get tilt is-${['pink', 'purple', 'blue', 'green', 'orange', 'purple'][i]}`} data-reveal="up" style={`--d:${i * 60}ms`}>
                 <span class="chip" aria-hidden="true"><Icon name={g.icon as any} size={18} /></span>
-                <h3>{g.title}</h3>
-                <p>{g.body}</p>
+                <h3 data-t={`bk.g${i}t`}>{g.title}</h3>
+                <p data-t={`bk.g${i}b`}>{g.body}</p>
               </li>
             ))
           }
@@ -250,7 +250,7 @@ const mailBase = `mailto:${site.email}`;
       <div class="shell">
         <div class="centre" data-reveal="up">
           <p class="kick" data-t="t.kick">Clients</p>
-          <h2 class="h2">What people say after the call</h2>
+          <h2 class="h2" data-t="bk.sh">What people say after the call</h2>
         </div>
         <ul class="quotes">
           {
