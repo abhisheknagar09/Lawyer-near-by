@@ -1,17 +1,26 @@
 ---
 import '../styles/global.css';
+import '../styles/motion.css';
 import SmoothScroll from '../components/SmoothScroll.astro';
 import { url } from '../lib/url';
 
 interface Props {
   title?: string;
   description?: string;
+  /** becomes `body.theme-…`, the hook a page uses to set its own tokens */
+  theme?: keyof typeof themeColors;
+  /** page ground behind the layout, for a dark design */
+  ground?: string;
 }
 
+const themeColors = { navy: '#0b2348', fir: '#0e3b2e', mono: '#070708' } as const;
+
 const {
-  title = 'Lawyer Near By — Legal Help That Starts With a Real Conversation',
+  title = 'Lawyer Near By — Decide With the Law on Your Side',
   description =
-    'Talk to a practising advocate about your matter — in your language, by audio or video. Corporate, civil, criminal, family and property law.',
+    'Speak to a practising advocate before you sign, reply or file. Audio or video, in the language you think in. Corporate, civil, criminal, family and property law in Indore and online.',
+  theme = 'navy',
+  ground,
 } = Astro.props;
 ---
 
@@ -23,22 +32,99 @@ const {
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0e3b2e" />
-    <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" />
+    <meta name="theme-color" content={themeColors[theme]} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap"
     />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+
+    <slot name="head" />
+
+    <script is:inline>
+      // Set before first paint so animated elements never flash in visible,
+      // and never hide at all when the viewer asks for reduced motion.
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('has-motion');
+      }
+    </script>
   </head>
-  <body>
+
+  <body class={`theme-${theme}`} style={ground ? `background:${ground}` : undefined}>
     <a href="#main" class="skip">Skip to content</a>
-    <slot />
+
+    <main id="main">
+      <slot />
+    </main>
+
     <SmoothScroll />
+
+    <script>
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!reduced && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+
+        document.querySelectorAll('[data-reveal], .line').forEach((el) => io.observe(el));
+      } else {
+        document.querySelectorAll('[data-reveal], .line').forEach((el) => el.classList.add('is-in'));
+      }
+
+      // --- number counters -------------------------------------------------
+      const tallies = document.querySelectorAll<HTMLElement>('[data-tally]');
+
+      if (tallies.length) {
+        const run = (el: HTMLElement) => {
+          const target = Number(el.dataset.tally || '0');
+          const suffix = el.dataset.suffix || '';
+          const dur = 1100;
+          const start = performance.now();
+
+          const tick = (now: number) => {
+            const p = Math.min((now - start) / dur, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const value = Math.round(target * eased);
+            el.textContent = value.toLocaleString('en-IN') + suffix;
+            if (p < 1) requestAnimationFrame(tick);
+          };
+
+          requestAnimationFrame(tick);
+        };
+
+        if (reduced || !('IntersectionObserver' in window)) {
+          tallies.forEach((el) => {
+            el.textContent =
+              Number(el.dataset.tally || '0').toLocaleString('en-IN') + (el.dataset.suffix || '');
+          });
+        } else {
+          const io2 = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                run(entry.target as HTMLElement);
+                io2.unobserve(entry.target);
+              });
+            },
+            { threshold: 0.5 },
+          );
+          tallies.forEach((el) => io2.observe(el));
+        }
+      }
+    </script>
   </body>
 </html>
 
