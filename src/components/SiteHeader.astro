@@ -166,7 +166,7 @@ const socials = [
         }
       </nav>
 
-      <a class="main__cta" href="#contact">
+      <a class="main__cta" href={url('/book-a-call/')}>
         <Icon name="phone-call" size={15} />
         <span data-t="hd.book">Book a call</span>
       </a>
@@ -205,7 +205,7 @@ const socials = [
           }
           <ul class="m__plain">
             {plainNav.map((item) => <li><a href={url(item.href)} data-t={item.key}>{item.label}</a></li>)}
-            <li><a href="#contact" data-t="hd.book">Book a call</a></li>
+            <li><a href={url('/book-a-call/')} data-t="hd.book">Book a call</a></li>
           </ul>
         </div>
       </details>

@@ -1,0 +1,906 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import FinalCta from '../components/FinalCta.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { faqs, site, testimonials } from '../data/site';
+import { languages, menus } from '../data/services';
+import { url } from '../lib/url';
+import '../styles/ui.css';
+
+/**
+ * The booking page. Calls only: audio, video, or in person where available,
+ * at the one price the site has - Rs 50 for up to 30 minutes.
+ *
+ * "Booking" here is frontend-only, by design. Choosing a matter and a time
+ * fills in the call, WhatsApp and email links; nothing is posted anywhere,
+ * no slot is reserved, no account or payment exists. Without JavaScript the
+ * three links still work, just without the prefilled text.
+ */
+
+const consultation = menus.find((m) => m.slug === 'consultation')!;
+const steps = consultation.steps;
+
+const matters = [
+  { label: 'Property & RERA', icon: 'home' },
+  { label: 'Documents & agreements', icon: 'file-text' },
+  { label: 'Notices & replies', icon: 'gavel' },
+  { label: 'Family & matrimonial', icon: 'users' },
+  { label: 'Criminal & bail', icon: 'shield' },
+  { label: 'Business & startup', icon: 'rocket' },
+  { label: 'Cheque bounce & recovery', icon: 'wallet' },
+  { label: 'Something else', icon: 'sparkle' },
+] as const;
+
+const times = ['Now', 'Today, after 6 pm', 'Tomorrow morning', 'I will say in the message'] as const;
+
+const modes = [
+  {
+    icon: 'phone-call',
+    title: 'Audio call',
+    body: 'The simplest way. You call, or we call you at the time you picked.',
+    points: ['Works on any phone', 'No app to install', 'Share papers afterwards by email or WhatsApp'],
+    tint: 'pink',
+  },
+  {
+    icon: 'video',
+    title: 'Video call',
+    body: 'When there are papers to go through together, on screen.',
+    points: ['Share your screen or hold a document up', 'Same 30 minutes, same price', 'A link is sent before the call'],
+    tint: 'purple',
+  },
+  {
+    icon: 'pin',
+    title: 'In person',
+    body: 'Where available. Ask when you book and we will say if it can be arranged.',
+    points: ['Indore, by appointment', 'Not every matter needs it', 'Bring the originals'],
+    tint: 'blue',
+  },
+] as const;
+
+const gets = [
+  { icon: 'clock', title: 'Thirty focused minutes', body: 'Enough to hear the matter, ask the deciding questions and give you an answer.' },
+  { icon: 'audio', title: 'Audio or video', body: 'Your choice at booking. A plain phone call is fine; video when there are papers.' },
+  { icon: 'globe', title: 'Your language', body: 'English, Hindi, Marathi, Gujarati, Tamil or Bengali — pick it when you book.' },
+  { icon: 'shield', title: 'A Bar Council verified advocate', body: 'A practising advocate, matched to the area your matter falls in.' },
+  { icon: 'check', title: 'Privileged and confidential', body: 'Everything you say is covered by advocate–client privilege.' },
+  { icon: 'arrow-up-right', title: 'No obligation to continue', body: 'Take the opinion and act on it yourself. Plenty of people do.' },
+] as const;
+
+const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+const waBase = `https://wa.me/${site.phone.replace(/[^\d]/g, '')}`;
+const mailBase = `mailto:${site.email}`;
+---
+
+<BaseLayout
+  theme="light"
+  title={`Book a call — ${site.name}`}
+  description="A 30 minute consultation call with a Bar Council verified advocate for ₹50. Audio, video or in person where available. Choose the matter and a time; call, WhatsApp or email to book."
+>
+  <SiteHeader />
+
+  <div class="pg" id="top">
+    <!-- ══ hero + composer ═════════════════════════════════ -->
+    <section class="hero">
+      <div class="shell hero__in">
+        <div class="hero__copy">
+          <p class="kick" data-reveal="up">Consultation call · ₹50 for 30 minutes</p>
+          <h1 class="hero__h1 lines">
+            <span class="line" style="--d:100ms"><span>Talk to a verified</span></span>
+            <span class="line" style="--d:210ms"><span class="hero__grad">advocate, by call.</span></span>
+          </h1>
+          <p class="hero__lede" data-reveal="up" style="--d:420ms">
+            Pick what the call is about and when suits you. Then call us, or send the request on
+            WhatsApp or email and we confirm your advocate. Audio, video, or in person where
+            available — same half hour, same ₹50.
+          </p>
+
+          <ul class="hero__trust" data-reveal="up" style="--d:520ms">
+            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="f.3">Bar Council verified</span></li>
+            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="cb.lock">Privileged and confidential</span></li>
+            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span>No obligation to continue</span></li>
+          </ul>
+        </div>
+
+        <!-- the composer: choices fill the three contact links, nothing is sent -->
+        <aside class="book" aria-labelledby="book-h" data-reveal="up" style="--d:300ms" data-book>
+          <div class="book__top">
+            <span class="book__ring" aria-hidden="true"><Icon name="phone-call" size={19} /></span>
+            <div>
+              <p class="book__kind" id="book-h">Book your call</p>
+              <p class="book__sub">Two choices, then one tap</p>
+            </div>
+            <span class="book__len"><Icon name="clock" size={13} /> 30 min · ₹50</span>
+          </div>
+
+          <div class="book__body">
+            <p class="book__q"><b>1</b> What is it about?</p>
+            <div class="chips" role="group" aria-label="Matter">
+              {
+                matters.map((m, i) => (
+                  <button class:list={['chipbtn', { 'is-on': i === 0 }]} type="button" data-matter={m.label} aria-pressed={i === 0 ? 'true' : 'false'}>
+                    <Icon name={m.icon as any} size={13} />
+                    {m.label}
+                  </button>
+                ))
+              }
+            </div>
+
+            <p class="book__q"><b>2</b> When suits you?</p>
+            <div class="chips" role="group" aria-label="Preferred time">
+              {
+                times.map((t, i) => (
+                  <button class:list={['chipbtn', { 'is-on': i === 0 }]} type="button" data-time={t} aria-pressed={i === 0 ? 'true' : 'false'}>
+                    {t}
+                  </button>
+                ))
+              }
+            </div>
+
+            <p class="book__q"><b>3</b> Book it</p>
+            <div class="book__acts">
+              <a class="cta cta--grad" href={telHref} data-call>
+                <Icon name="phone" size={15} />
+                <span>Call now</span>
+              </a>
+              <a class="cta cta--line" href={waBase} rel="noopener" data-wa>
+                <Icon name="whatsapp" size={15} />
+                <span>WhatsApp</span>
+              </a>
+              <a class="cta cta--line" href={mailBase} data-mail>
+                <Icon name="mail" size={15} />
+                <span>Email</span>
+              </a>
+            </div>
+            <p class="book__preview" aria-live="polite" data-preview></p>
+          </div>
+
+          <p class="book__foot">
+            <Icon name="shield" size={12} />
+            Nothing is sent until you tap. No account, no payment on this page.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ══ trust strip ═════════════════════════════════════ -->
+    <div class="strip">
+      <ul class="shell strip__list">
+        <li><Icon name="shield" size={17} /> <span data-t="inc.3">Bar Council verified advocates</span></li>
+        <li><Icon name="wallet" size={17} /> <span>₹50 for up to 30 minutes</span></li>
+        <li><Icon name="globe" size={17} /> <span>{languages.length} languages</span></li>
+        <li><Icon name="check" size={17} /> <span data-t="cb.lock">Privileged and confidential</span></li>
+      </ul>
+    </div>
+
+    <!-- ══ how it works ════════════════════════════════════ -->
+    <section class="sec" id="how">
+      <div class="shell">
+        <div class="centre" data-reveal="up">
+          <p class="kick" data-t="pr.kick">How it works</p>
+          <h2 class="h2">How a consultation call works</h2>
+          <p class="lede">Book once, then talk with an advocate who works in that area. You control what you talk about and what you spend.</p>
+        </div>
+        <ol class="steps">
+          {
+            steps.map((s, i) => (
+              <li class={`step step--${i}`} data-reveal="up" style={`--d:${i * 90}ms`}>
+                <span class="step__n" aria-hidden="true">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- ══ ways to talk ════════════════════════════════════ -->
+    <section class="sec sec--grey" id="ways">
+      <div class="shell">
+        <div class="centre" data-reveal="up">
+          <p class="kick">Three ways to talk</p>
+          <h2 class="h2">The same half hour, however you take it</h2>
+          <p class="lede">One price for all three. Pick the one that fits the matter, not the one that costs less — there is no difference.</p>
+        </div>
+        <ul class="modes">
+          {
+            modes.map((m, i) => (
+              <li class={`mode is-${m.tint}`} data-reveal="up" style={`--d:${i * 80}ms`}>
+                <span class="chip" aria-hidden="true"><Icon name={m.icon as any} size={19} /></span>
+                <h3>{m.title}</h3>
+                <p class="mode__body">{m.body}</p>
+                <ul class="mode__points">
+                  {m.points.map((pt) => (
+                    <li><Icon name="check" size={13} stroke={2.2} /> {pt}</li>
+                  ))}
+                </ul>
+                <p class="mode__price"><b>₹50</b> · up to 30 minutes</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══ what you get ════════════════════════════════════ -->
+    <section class="sec" id="get">
+      <div class="shell">
+        <div class="centre" data-reveal="up">
+          <p class="kick">Built for real problems</p>
+          <h2 class="h2">Everything you get from one call</h2>
+        </div>
+        <ul class="gets">
+          {
+            gets.map((g, i) => (
+              <li class={`get is-${['pink', 'purple', 'blue', 'green', 'orange', 'purple'][i]}`} data-reveal="up" style={`--d:${i * 60}ms`}>
+                <span class="chip" aria-hidden="true"><Icon name={g.icon as any} size={18} /></span>
+                <h3>{g.title}</h3>
+                <p>{g.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══ after the call ══════════════════════════════════ -->
+    <section class="sec sec--grey" id="said">
+      <div class="shell">
+        <div class="centre" data-reveal="up">
+          <p class="kick" data-t="t.kick">Clients</p>
+          <h2 class="h2">What people say after the call</h2>
+        </div>
+        <ul class="quotes">
+          {
+            testimonials.map((t, i) => (
+              <li class="quote" data-reveal="up" style={`--d:${i * 80}ms`}>
+                <span class="quote__mark" aria-hidden="true">&ldquo;</span>
+                <blockquote data-t={`t.${i}q`}>{t.quote}</blockquote>
+                <p class="quote__by"><strong>{t.name}</strong><span data-t={`t.${i}r`}>{t.role}</span></p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══ faq ═════════════════════════════════════════════ -->
+    <section class="sec" id="faqs">
+      <div class="shell">
+        <div class="centre" data-reveal="up">
+          <p class="kick" data-t="q.kick">FAQs</p>
+          <h2 class="h2" data-t="q.h2">Questions worth asking first</h2>
+        </div>
+        <ul class="faq" data-reveal="up">
+          {
+            faqs.map((f, i) => (
+              <li>
+                <details name="book-faq" open={i === 0}>
+                  <summary>
+                    <span data-t={`q.${i}q`}>{f.q}</span>
+                    <span class="faq__mark" aria-hidden="true"><Icon name="plus" size={17} /></span>
+                  </summary>
+                  <p data-t={`q.${i}a`}>{f.a}</p>
+                </details>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <FinalCta heading="Your legal question deserves a clear answer" lede="Pick the matter, pick a time, and talk to an advocate for ₹50. No account, no app, no obligation." headingKey="bk.h2" ledeKey="bk.lede" />
+    <SiteFooter />
+  </div>
+</BaseLayout>
+
+<script>
+  // The composer: the chosen matter and time are written into the three
+  // links. Nothing leaves the page until the visitor taps one of them.
+  const root = document.querySelector<HTMLElement>('[data-book]');
+  if (root) {
+    const matterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-matter]'));
+    const timeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-time]'));
+    const wa = root.querySelector<HTMLAnchorElement>('[data-wa]')!;
+    const mail = root.querySelector<HTMLAnchorElement>('[data-mail]')!;
+    const preview = root.querySelector<HTMLElement>('[data-preview]')!;
+    const waBase = wa.href;
+    const mailBase = mail.href;
+
+    const pick = (btns: HTMLButtonElement[], on: HTMLButtonElement) =>
+      btns.forEach((b) => {
+        const is = b === on;
+        b.classList.toggle('is-on', is);
+        b.setAttribute('aria-pressed', String(is));
+      });
+
+    const current = () => ({
+      matter: matterBtns.find((b) => b.classList.contains('is-on'))?.dataset.matter ?? 'my matter',
+      time: timeBtns.find((b) => b.classList.contains('is-on'))?.dataset.time ?? 'any time',
+    });
+
+    const render = () => {
+      const { matter, time } = current();
+      const msg = `Hi, I would like a ₹50 consultation call about ${matter}. Preferred time: ${time}.`;
+      wa.href = `${waBase}?text=${encodeURIComponent(msg)}`;
+      mail.href = `${mailBase}?subject=${encodeURIComponent(`Consultation call — ${matter}`)}&body=${encodeURIComponent(msg)}`;
+      preview.textContent = `"${msg}"`;
+    };
+
+    matterBtns.forEach((b) => b.addEventListener('click', () => { pick(matterBtns, b); render(); }));
+    timeBtns.forEach((b) => b.addEventListener('click', () => { pick(timeBtns, b); render(); }));
+    render();
+  }
+</script>
+
+<style>
+  /* ── hero ───────────────────────────────────────────────── */
+  .hero {
+    background:
+      radial-gradient(60% 80% at 8% 0%, rgba(135, 83, 233, 0.1), transparent 60%),
+      radial-gradient(52% 70% at 94% 12%, rgba(230, 75, 135, 0.09), transparent 62%),
+      linear-gradient(180deg, var(--lav), #ffffff 78%);
+  }
+
+  .hero__in {
+    display: grid;
+    gap: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+    align-items: center;
+    padding-block: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  }
+
+  .hero__h1 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 1.3rem + 2.9vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+
+  .hero__h1 .line {
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+
+  .hero__grad {
+    background: var(--grad-1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--purple);
+  }
+
+  .hero__lede {
+    margin-top: 1.2rem;
+    max-width: 46ch;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0;
+    margin-top: 1.3rem;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+  }
+
+  .hero__trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+
+  .hero__trust li:not(:last-child)::after {
+    content: '·';
+    margin-inline: 0.5rem;
+    font-weight: 700;
+  }
+
+  .hero__trust .tick {
+    display: grid;
+    place-items: center;
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--grad-4);
+    color: #ffffff;
+  }
+
+  /* ── composer card ──────────────────────────────────────── */
+  .book {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .book__top {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .book__ring {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 13px;
+    background: var(--grad-1);
+    color: #ffffff;
+  }
+
+  .book__kind {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .book__sub {
+    margin-top: 0.1rem;
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+
+  .book__len {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--lav);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--purple);
+    white-space: nowrap;
+  }
+
+  .book__body {
+    padding: 1.1rem 1.25rem 1.25rem;
+  }
+
+  .book__q {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .book__q:first-child {
+    margin-top: 0;
+  }
+
+  .book__q b {
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 7px;
+    background: var(--grad-2);
+    color: #ffffff;
+    font-size: 0.72rem;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+
+  .chipbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.75rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+
+  .chipbtn:hover {
+    border-color: var(--purple);
+    color: var(--purple);
+  }
+
+  .chipbtn.is-on {
+    border-color: transparent;
+    background: var(--grad-1);
+    color: #ffffff;
+  }
+
+  .book__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+  }
+
+  .book__acts .cta {
+    padding: 0.7rem 1.1rem;
+    font-size: 0.85rem;
+  }
+
+  .book__preview {
+    margin-top: 0.8rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    background: var(--bg-2);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .book__preview:empty {
+    display: none;
+  }
+
+  .book__foot {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: var(--bg-2);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+
+  .book__foot :global(svg) {
+    color: var(--green);
+    flex: none;
+  }
+
+  /* ── trust strip ────────────────────────────────────────── */
+  .strip {
+    background: var(--lav);
+    border-block: 1px solid var(--line);
+  }
+
+  .strip__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 1rem;
+    padding-block: 1.1rem;
+  }
+
+  .strip__list li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .strip__list li :global(svg) {
+    color: var(--purple);
+    flex: none;
+  }
+
+  /* ── section furniture ──────────────────────────────────── */
+  .centre {
+    text-align: center;
+    max-width: 58ch;
+    margin-inline: auto;
+  }
+
+  .centre .kick {
+    margin-inline: auto;
+  }
+
+  .lede {
+    margin-top: 0.9rem;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+
+  /* ── steps ──────────────────────────────────────────────── */
+  .steps {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  }
+
+  .step {
+    padding: 1.6rem;
+    border-radius: 16px;
+    color: #ffffff;
+    box-shadow: var(--shadow);
+  }
+
+  .step--0 { background: var(--grad-1); }
+  .step--1 { background: var(--grad-2); }
+  .step--2 { background: var(--grad-4); }
+
+  .step__n {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.22);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .step h3 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .step p {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  /* ── modes ──────────────────────────────────────────────── */
+  .modes,
+  .gets,
+  .quotes {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  }
+
+  .mode,
+  .get,
+  .quote {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+
+  .mode:hover,
+  .get:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+
+  .mode h3,
+  .get h3 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .mode__body,
+  .get p {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .mode__points {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--ink);
+  }
+
+  .mode__points li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .mode__points :global(svg) {
+    color: var(--green);
+    flex: none;
+  }
+
+  .mode__price {
+    margin-top: auto;
+    padding-top: 1.1rem;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  .mode__price b {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 800;
+    background: var(--grad-1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--pink);
+  }
+
+  /* ── quotes ─────────────────────────────────────────────── */
+  .quote__mark {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 0.6;
+    background: var(--grad-1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--pink);
+  }
+
+  .quote blockquote {
+    margin: 0.9rem 0 1.4rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  .quote__by {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+  }
+
+  .quote__by strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  /* ── faq ────────────────────────────────────────────────── */
+  .faq {
+    display: grid;
+    gap: 0.7rem;
+    max-width: 52rem;
+    margin: clamp(1.75rem, 1.2rem + 2vw, 2.5rem) auto 0;
+  }
+
+  .faq details {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    transition: box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+
+  .faq details[open] {
+    border-color: rgba(135, 83, 233, 0.35);
+    box-shadow: var(--shadow);
+  }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.05rem 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__mark {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--lav);
+    color: var(--purple);
+    transition: rotate 0.25s var(--ease);
+  }
+
+  .faq details[open] .faq__mark {
+    rotate: 45deg;
+    background: var(--grad-1);
+    color: #ffffff;
+  }
+
+  .faq details > p {
+    padding: 0 1.25rem 1.25rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  /* ── breakpoints ────────────────────────────────────────── */
+  @media (max-width: 559.9px) {
+    /* no dots on a phone, so items sharing a row need a real gap */
+    .hero__trust {
+      gap: 0.4rem 1rem;
+    }
+
+    .hero__trust li:not(:last-child)::after {
+      content: none;
+    }
+
+    .book__acts .cta {
+      flex: 1 1 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (min-width: 620px) {
+    .steps,
+    .modes,
+    .quotes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .gets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .hero__in {
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+    }
+
+    .hero__h1 .line > span {
+      white-space: nowrap;
+    }
+  }
+
+  /* a small laptop: the composer has plenty of content to give up width,
+     the trust row does not - so the copy column grows and the row shrinks */
+  @media (min-width: 900px) and (max-width: 1199.9px) {
+    .hero__in {
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+    }
+
+    .hero__trust {
+      font-size: 0.78rem;
+    }
+
+    .strip__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .gets {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

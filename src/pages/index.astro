@@ -64,7 +64,7 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
           </p>
 
           <div class="hero__act" data-reveal="up" style="--d:560ms">
-            <a class="cta cta--grad" href="#contact">
+            <a class="cta cta--grad" href={url('/book-a-call/')}>
               <Icon name="phone-call" size={15} />
               <span data-t="hd.book">Book a call</span>
             </a>
@@ -1086,7 +1086,11 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
       justify-content: center;
     }
 
-    /* one trust item per row on a phone, so the separators go */
+    /* no dots on a phone, so items sharing a row need a real gap */
+    .hero__trust {
+      gap: 0.4rem 1rem;
+    }
+
     .hero__trust li:not(:last-child)::after {
       content: none;
     }
