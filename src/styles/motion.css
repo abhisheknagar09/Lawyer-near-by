@@ -41,8 +41,13 @@
 .has-motion [data-reveal].is-in {
   opacity: 1;
   transform: none;
-  clip-path: inset(0 0 -0.15em 0);
   will-change: auto;
+}
+
+/* Only the masked variant ends on a clip-path. Leaving one on every revealed
+   block clipped the lift and the shadow of anything hovered inside it. */
+.has-motion [data-reveal='mask'].is-in {
+  clip-path: inset(0 0 -0.15em 0);
 }
 
 /* --- line-by-line headline reveal --- */
