@@ -36,7 +36,7 @@ export type MenuGroup = {
   feature: { title: string; body: string; cta: string; href: string };
 };
 
-const slugify = (label: string) =>
+export const slugify = (label: string) =>
   label
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

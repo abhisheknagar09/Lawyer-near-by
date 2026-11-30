@@ -162,6 +162,23 @@
 .is-green .tag { background: rgba(22, 182, 138, 0.12); color: #0d8a68; }
 .is-orange .tag { background: rgba(242, 154, 50, 0.14); color: #c2731a; }
 
+/* --- pointer tilt ---
+   BaseLayout marks a card .settled on first pointer contact after it has
+   revealed; only then does it take this transform and a snappy transition.
+   Before that the reveal transition (and its stagger delay) stays in charge,
+   so hovering never inherits a 700ms delay. */
+:root.has-motion .tilt.settled {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translateY(var(--ty, 0px));
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+    border-color 0.25s var(--ease), background-color 0.25s var(--ease);
+  transition-delay: 0s;
+}
+
+:root.has-motion .tilt.settled:hover {
+  --ty: -4px;
+}
+
 @media (min-width: 900px) {
   .split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

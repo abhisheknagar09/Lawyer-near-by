@@ -32,30 +32,50 @@ export const services = [
     title: 'Corporate & Business Law',
     body: 'Legal support for startups, SMEs and established businesses — from incorporation and shareholder agreements to commercial contracts and compliance.',
     icon: 'briefcase',
+    /** the consultation page section this card opens */
+    href: '/services/consultation/#company-law',
+    /** real sub-areas from the consultation menu, each linking to its card */
+    related: ['Company Law', 'Commercial Contracts', 'Corporate Advisory', 'Regulatory Compliance'],
   },
   {
     tag: 'Litigation',
     title: 'Civil Litigation',
     body: 'Strong representation in civil disputes, ensuring your rights and interests are protected at every stage of negotiation, mediation and trial.',
     icon: 'gavel',
+    /** the consultation page section this card opens */
+    href: '/services/consultation/#civil-disputes',
+    /** real sub-areas from the consultation menu, each linking to its card */
+    related: ['Civil Disputes', 'Recovery of Money', 'Consumer Disputes', 'Arbitration and Mediation'],
   },
   {
     tag: 'Defence',
     title: 'Criminal Defence',
     body: 'Dedicated defence for individuals facing criminal charges, with urgent bail support and a focus on protecting your rights from the first hearing.',
     icon: 'shield',
+    /** the consultation page section this card opens */
+    href: '/services/consultation/#criminal-matters',
+    /** real sub-areas from the consultation menu, each linking to its card */
+    related: ['Criminal Matters', 'Cheque Bounce Matters'],
   },
   {
     tag: 'Family',
     title: 'Family & Divorce',
     body: 'Compassionate, confidential counsel on divorce, child custody, maintenance and succession — handled with discretion and care.',
     icon: 'users',
+    /** the consultation page section this card opens */
+    href: '/services/consultation/#matrimonial-and-family-law',
+    /** real sub-areas from the consultation menu, each linking to its card */
+    related: ['Matrimonial and Family Law', 'Succession and Inheritance', 'Wills and Estate Planning'],
   },
   {
     tag: 'Property',
     title: 'Property & Real Estate',
     body: 'Title verification, sale deeds, tenancy disputes and RERA matters, so every transaction you make rests on clean, defensible paperwork.',
     icon: 'home',
+    /** the consultation page section this card opens */
+    href: '/services/consultation/#property-and-real-estate',
+    /** real sub-areas from the consultation menu, each linking to its card */
+    related: ['Property and Real Estate', 'Landlord and Tenant Disputes'],
   },
 ] as const;
 

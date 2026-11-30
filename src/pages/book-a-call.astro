@@ -207,7 +207,7 @@ const mailBase = `mailto:${site.email}`;
         <ul class="modes">
           {
             modes.map((m, i) => (
-              <li class={`mode is-${m.tint}`} data-reveal="up" style={`--d:${i * 80}ms`}>
+              <li class={`mode tilt is-${m.tint}`} data-reveal="up" style={`--d:${i * 80}ms`}>
                 <span class="chip" aria-hidden="true"><Icon name={m.icon as any} size={19} /></span>
                 <h3>{m.title}</h3>
                 <p class="mode__body">{m.body}</p>
@@ -234,7 +234,7 @@ const mailBase = `mailto:${site.email}`;
         <ul class="gets">
           {
             gets.map((g, i) => (
-              <li class={`get is-${['pink', 'purple', 'blue', 'green', 'orange', 'purple'][i]}`} data-reveal="up" style={`--d:${i * 60}ms`}>
+              <li class={`get tilt is-${['pink', 'purple', 'blue', 'green', 'orange', 'purple'][i]}`} data-reveal="up" style={`--d:${i * 60}ms`}>
                 <span class="chip" aria-hidden="true"><Icon name={g.icon as any} size={18} /></span>
                 <h3>{g.title}</h3>
                 <p>{g.body}</p>
@@ -894,7 +894,9 @@ const mailBase = `mailto:${site.email}`;
     .hero__trust {
       font-size: 0.78rem;
     }
+  }
 
+  @media (min-width: 900px) {
     .strip__list {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }

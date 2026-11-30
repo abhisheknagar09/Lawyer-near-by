@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { cases, faqs, heroStats, process, services, site, testimonials } from '../data/site';
 import { url } from '../lib/url';
-import { callUses } from '../data/services';
+import { callUses, slugify, menus } from '../data/services';
 import FinalCta from '../components/FinalCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/ui.css';
@@ -35,6 +35,11 @@ const included = [
 const tints = ['pink', 'purple', 'blue', 'green', 'orange'] as const;
 
 const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+
+/** one-line notes for every menu leaf, so the lead practice card can show them */
+const noteOf = new Map(
+  menus.flatMap((m) => m.columns.flatMap((c) => c.items.map((it) => [it.label, it.note] as const))),
+);
 ---
 
 <BaseLayout theme="light">
@@ -165,7 +170,7 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
         <ul class="uses__grid">
           {
             callUses.map((u, i) => (
-              <li class={`uses__card is-${tints[i % tints.length]}`} data-reveal="up" style={`--d:${i * 80}ms`}>
+              <li class={`uses__card tilt is-${tints[i % tints.length]}`} data-reveal="up" style={`--d:${i * 80}ms`}>
                 <span class="chip" aria-hidden="true">
                   <Icon name={u.icon as any} size={19} />
                 </span>
@@ -214,12 +219,53 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
         <ul class="areas">
           {
             services.map((s, i) => (
-              <li class={`area is-${tints[i % tints.length]}`} data-reveal="up" style={`--d:${i * 60}ms`}>
-                <span class="chip" aria-hidden="true">
-                  <Icon name={s.icon} size={20} />
-                </span>
+              <li
+                class:list={['area', 'tilt', `is-${tints[i % tints.length]}`, { 'area--lead': i === 0 }]}
+                data-reveal="up"
+                style={`--d:${i * 60}ms`}
+              >
+                <div class="area__top">
+                  <span class="chip" aria-hidden="true">
+                    <Icon name={s.icon} size={20} />
+                  </span>
+                  <span class="tag">{s.tag}</span>
+                </div>
                 <h3 class="area__title" data-t={`sv.${i}t`}>{s.title}</h3>
                 <p class="area__body" data-t={`sv.${i}b`}>{s.body}</p>
+                {i === 0 ? (
+                  <ul class="area__list" aria-label="Includes">
+                    {s.related.map((r) => (
+                      <li>
+                        <a href={url(`/services/consultation/#${slugify(r)}`)}>
+                          <b>{r}</b>
+                          <span>{noteOf.get(r)}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul class="area__rel" aria-label="Includes">
+                    {s.related.map((r) => (
+                      <li>
+                        <a href={url(`/services/consultation/#${slugify(r)}`)}>{r}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {i === 0 ? (
+                  <div class="area__cta">
+                    <p><b>₹50</b> · up to 30 minutes</p>
+                    <a class="cta cta--white" href={url('/book-a-call/')}>
+                      <Icon name="phone-call" size={15} />
+                      <span data-t="hd.book">Book a call</span>
+                    </a>
+                  </div>
+                ) : (
+                  <a class="area__go" href={url(s.href)}>
+                    <span data-t="sp.ask">Ask about this</span>
+                    <Icon name="arrow-up-right" size={14} />
+                  </a>
+                )}
               </li>
             ))
           }
@@ -292,7 +338,7 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
         <ul class="matters">
           {
             cases.map((c, i) => (
-              <li class={`matter is-${tints[i % tints.length]}`} data-reveal="up" style={`--d:${i * 60}ms`}>
+              <li class={`matter tilt is-${tints[i % tints.length]}`} data-reveal="up" style={`--d:${i * 60}ms`}>
                 <span class="tag" data-t={`cs.${i}c`}>{c.category}</span>
                 <h3 class="matter__title" data-t={`cs.${i}t`}>{c.title}</h3>
                 <span class="matter__date">{c.date}</span>
@@ -313,7 +359,7 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
         <ol class="steps">
           {
             process.map((p, i) => (
-              <li class={`step is-${tints[i % tints.length]}`} data-reveal="up" style={`--d:${i * 80}ms`}>
+              <li class={`step tilt is-${tints[i % tints.length]}`} data-reveal="up" style={`--d:${i * 80}ms`}>
                 <span class="step__n chip">{i + 1}</span>
                 <h3 class="step__title" data-t={`pr.${i}t`}>{p.title}</h3>
                 <p class="step__body" data-t={`pr.${i}b`}>{p.body}</p>
@@ -730,7 +776,9 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
   }
 
   .area {
-    padding: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
     background: #ffffff;
     border: 1px solid var(--line);
     border-radius: var(--r);
@@ -740,13 +788,35 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
   .area:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow);
+    border-color: rgba(135, 83, 233, 0.35);
+  }
+
+  .area .chip,
+  .area__go :global(svg) {
+    transition: transform 0.3s var(--ease);
+  }
+
+  .area:hover .chip {
+    transform: scale(1.08) rotate(-4deg);
+  }
+
+  .area:hover .area__go :global(svg) {
+    transform: translate(2px, -2px);
+  }
+
+  .area__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .area__title {
-    margin-top: 1.05rem;
+    margin-top: 1rem;
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 1.1rem;
+    line-height: 1.3;
     color: var(--ink);
   }
 
@@ -755,6 +825,178 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
     font-size: 0.875rem;
     line-height: 1.6;
     color: var(--ink-2);
+  }
+
+  /* real sub-areas, each a link to its own card on the consultation page */
+  .area__rel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .area__rel a {
+    display: inline-block;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+
+  .area__rel a:hover {
+    border-color: var(--purple);
+    color: var(--purple);
+    background: var(--lav);
+  }
+
+  .area__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 1.1rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--purple);
+  }
+
+  .area__go:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* the first practice area carries the gradient and twice the height */
+  .area--lead {
+    background: var(--grad-1);
+    border-color: transparent;
+    color: #ffffff;
+    padding: 1.75rem;
+  }
+
+  .area--lead {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* a light sweep across the featured card on hover */
+  .area--lead::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+
+  .area--lead:hover::after {
+    transition: transform 0.9s var(--ease);
+    transform: translateX(120%);
+  }
+
+  .area--lead > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .area--lead .chip {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .area--lead .tag {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+  }
+
+  .area--lead .area__title {
+    font-size: 1.45rem;
+    color: #ffffff;
+  }
+
+  .area--lead .area__body {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .area--lead .area__rel a {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+  }
+
+  .area--lead .area__rel a:hover {
+    background: #ffffff;
+    color: var(--purple);
+    border-color: #ffffff;
+  }
+
+  .area--lead .area__go {
+    color: #ffffff;
+  }
+
+  .area__list {
+    display: grid;
+    gap: 0.15rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .area__list a {
+    display: grid;
+    gap: 0.15rem;
+    margin-inline: -0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .area__list a:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .area__list b {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #ffffff;
+  }
+
+  .area__list span {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .area__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+  }
+
+  .area__cta p {
+    font-size: 0.85rem;
+    color: #ffffff;
+  }
+
+  .area__cta b {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+
+  .area__cta .cta {
+    padding: 0.7rem 1.15rem;
+    font-size: 0.85rem;
+    border-color: transparent;
   }
 
   /* ── consultation ─────────────────────────────────────── */
@@ -1109,8 +1351,18 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
 
   @media (min-width: 620px) {
     .uses__grid,
-    .steps {
+    .steps,
+    .areas {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .area--lead {
+      grid-column: 1 / -1;
+    }
+
+    .area--lead .area__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.5rem;
     }
 
     .figures__list {
@@ -1145,7 +1397,9 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
     .hero__trust {
       font-size: 0.78rem;
     }
+  }
 
+  @media (min-width: 900px) {
     .callbox {
       justify-self: end;
       width: min(100%, 26.5rem);
@@ -1173,11 +1427,20 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
 
     .areas {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
     }
 
-    .areas .area:nth-child(4),
-    .areas .area:nth-child(5) {
-      grid-column: span 1;
+    .area--lead {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    .area--lead .area__list {
+      grid-template-columns: 1fr;
+    }
+
+    .area--lead .area__title {
+      font-size: 1.7rem;
     }
 
     .offer {

@@ -124,6 +124,30 @@ const {
           tallies.forEach((el) => io2.observe(el));
         }
       }
+
+      // --- cards lean toward the pointer, once they have revealed -----------
+      const fine = window.matchMedia('(pointer: fine)').matches;
+      if (!reduced && fine) {
+        document.querySelectorAll<HTMLElement>('.tilt').forEach((card) => {
+          card.addEventListener('pointerenter', () => {
+            if (card.classList.contains('is-in') || !card.hasAttribute('data-reveal')) {
+              card.classList.add('settled');
+            }
+          });
+          card.addEventListener('pointermove', (e) => {
+            if (!card.classList.contains('settled')) return;
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width - 0.5;
+            const py = (e.clientY - r.top) / r.height - 0.5;
+            card.style.setProperty('--rx', `${(-py * 5).toFixed(2)}deg`);
+            card.style.setProperty('--ry', `${(px * 5).toFixed(2)}deg`);
+          });
+          card.addEventListener('pointerleave', () => {
+            card.style.setProperty('--rx', '0deg');
+            card.style.setProperty('--ry', '0deg');
+          });
+        });
+      }
     </script>
   </body>
 </html>

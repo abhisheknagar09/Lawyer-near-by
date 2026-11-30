@@ -108,7 +108,7 @@ const count = group.columns.reduce((n, c) => n + c.items.length, 0);
 
             <ul class={`items is-${group.tint}`}>
               {col.items.map((item, i) => (
-                <li class="item" data-reveal="up" style={`--d:${Math.min(i, 8) * 45}ms`} id={item.slug}>
+                <li class="item tilt" data-reveal="up" style={`--d:${Math.min(i, 8) * 45}ms`} id={item.slug}>
                   <h3 class="item__title">{item.label}</h3>
                   <p class="item__note">{item.note}</p>
                   <a class="item__go" href="#contact">
