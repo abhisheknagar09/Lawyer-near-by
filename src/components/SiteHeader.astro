@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { languages, menus, plainNav } from '../data/services';
+import { dicts } from '../data/i18n';
 import { site } from '../data/site';
 
 /**
@@ -16,6 +17,9 @@ import { site } from '../data/site';
 
 const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
 
+/** translations handed to the client as JSON, read by the language bar */
+const dictJson = JSON.stringify(dicts);
+
 const socials = [
   { icon: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/${site.phone.replace(/[^\d]/g, '')}` },
   { icon: 'twitter', label: 'X (Twitter)', href: 'https://x.com/' },
@@ -30,11 +34,11 @@ const socials = [
     <div class="shell promo__in">
       <p class="promo__msg">
         <span class="promo__new">New</span>
-        Call an advocate directly, or schedule it —
-        <strong>₹50 for 30 minutes.</strong>
+        <span data-t="hd.promo">Call an advocate directly, or schedule it —</span>
+        <strong><span data-t="hd.promoPrice">₹50 for 30 minutes.</span></strong>
       </p>
       <a class="promo__cta" href="#consultation">
-        See the consultation <Icon name="arrow-up-right" size={13} />
+        <span data-t="hd.promoCta">See the consultation</span> <Icon name="arrow-up-right" size={13} />
       </a>
       <button class="promo__x" type="button" aria-label="Dismiss announcement" data-promo-x>
         <Icon name="plus" size={15} />
@@ -45,6 +49,8 @@ const socials = [
   <!-- ══ tier 2 · utility ═════════════════════════════════ -->
   <div class="util">
     <div class="shell util__in">
+      <script type="application/json" id="lnb-i18n" set:html={dictJson} is:inline />
+
       <div class="langs" role="group" aria-label="Consultation languages">
         {
           languages.map((lang, i) => (
@@ -64,7 +70,7 @@ const socials = [
       <div class="util__right">
         <a class="util__support" href={telHref}>
           <Icon name="phone" size={14} />
-          <span><b>24×7 support</b> · {site.phone}</span>
+          <span><b data-t="hd.support">24×7 support</b> · {site.phone}</span>
         </a>
         <ul class="socials">
           {
@@ -154,7 +160,7 @@ const socials = [
 
       <a class="main__cta" href="#contact">
         <Icon name="phone-call" size={15} />
-        Book a call
+        <span data-t="hd.book">Book a call</span>
       </a>
 
       <!-- mobile -->
@@ -210,24 +216,47 @@ const socials = [
     });
   }
 
-  // --- language choice: a recorded preference, nothing more ---------------
+  // --- language switching -------------------------------------------------
+  // English is in the HTML, so the page reads correctly before this runs and
+  // with JavaScript off. Choosing a language swaps the text of every element
+  // carrying a data-t key; a key missing from a dictionary keeps its English.
   const langBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lang]'));
-  const pick = (code: string) => {
+  const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-t]'));
+
+  let dicts: Record<string, Record<string, string>> = {};
+  try {
+    dicts = JSON.parse(document.getElementById('lnb-i18n')?.textContent || '{}');
+  } catch {}
+
+  // the English the page shipped with, so switching back is lossless
+  const english = new Map(nodes.map((el) => [el, el.textContent ?? '']));
+
+  const apply = (code: string) => {
+    const dict = dicts[code];
+    nodes.forEach((el) => {
+      const key = el.dataset.t!;
+      const text = dict?.[key];
+      el.textContent = text ?? english.get(el) ?? el.textContent;
+    });
+    document.documentElement.lang = code;
     langBtns.forEach((b) => {
       const on = b.dataset.lang === code;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', String(on));
     });
   };
+
   try {
     const saved = localStorage.getItem('lnb-lang');
-    if (saved && langBtns.some((b) => b.dataset.lang === saved)) pick(saved);
+    if (saved && langBtns.some((b) => b.dataset.lang === saved)) apply(saved);
   } catch {}
+
   langBtns.forEach((b) =>
     b.addEventListener('click', () => {
-      pick(b.dataset.lang!);
+      const code = b.dataset.lang!;
+      apply(code);
       try {
-        localStorage.setItem('lnb-lang', b.dataset.lang!);
+        localStorage.setItem('lnb-lang', code);
       } catch {}
     }),
   );
@@ -265,7 +294,7 @@ const socials = [
 
   /* ══ tier 1 · promo ═════════════════════════════════════ */
   .promo {
-    background: linear-gradient(90deg, var(--navy-deep) 0%, var(--navy) 55%, var(--blue) 100%);
+    background: var(--grad-1);
     color: #ffffff;
   }
 
@@ -287,9 +316,10 @@ const socials = [
   .promo__new {
     display: inline-block;
     margin-right: 0.45rem;
-    padding: 0.1rem 0.5rem;
-    background: var(--sky);
-    color: var(--navy-deep);
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--pink);
     font-family: var(--font-display);
     font-size: var(--fs-micro);
     font-weight: 600;
@@ -312,7 +342,7 @@ const socials = [
 
   .promo__cta:hover {
     background: #ffffff;
-    color: var(--navy-deep);
+    color: var(--ink);
   }
 
   .promo__x {
@@ -364,19 +394,19 @@ const socials = [
     flex: none;
     padding: 0.35rem 0.65rem;
     font-size: 0.8125rem;
-    color: var(--c-ink-soft);
+    color: var(--ink-2);
     border-bottom: 2px solid transparent;
     transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
   }
 
   .langs__btn:hover {
-    color: var(--navy);
+    color: var(--ink);
   }
 
   .langs__btn.is-on {
-    color: var(--navy);
+    color: var(--purple);
     font-weight: 600;
-    border-bottom-color: var(--blue);
+    border-bottom-color: var(--purple);
   }
 
   .util__right {
@@ -391,20 +421,20 @@ const socials = [
     align-items: center;
     gap: 0.5rem;
     font-size: 0.8125rem;
-    color: var(--c-ink-soft);
+    color: var(--ink-2);
   }
 
   .util__support b {
-    color: var(--navy);
+    color: var(--ink);
     font-weight: 600;
   }
 
   .util__support :global(svg) {
-    color: var(--blue);
+    color: var(--purple);
   }
 
   .util__support:hover b {
-    color: var(--blue);
+    color: var(--purple);
   }
 
   .socials {
@@ -417,12 +447,12 @@ const socials = [
     place-items: center;
     width: 1.9rem;
     height: 1.9rem;
-    color: var(--c-ink-soft);
+    color: var(--ink-2);
     transition: color 0.2s var(--ease);
   }
 
   .socials a:hover {
-    color: var(--blue);
+    color: var(--purple);
   }
 
   /* ══ tier 3 · main ══════════════════════════════════════ */
@@ -435,7 +465,7 @@ const socials = [
   }
 
   .main.is-stuck {
-    box-shadow: 0 10px 30px -18px rgba(6, 22, 48, 0.35);
+    box-shadow: 0 10px 30px -18px rgba(37, 37, 56, 0.18);
   }
 
   .main__in {
@@ -457,8 +487,9 @@ const socials = [
     place-items: center;
     width: 2.4rem;
     height: 2.4rem;
-    border: 1px solid var(--navy);
-    color: var(--navy);
+    border-radius: 11px;
+    background: var(--grad-1);
+    color: #ffffff;
   }
 
   .brand__name,
@@ -472,7 +503,7 @@ const socials = [
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 1.05rem;
-    color: var(--navy);
+    color: var(--ink);
     letter-spacing: -0.01em;
   }
 
@@ -480,7 +511,7 @@ const socials = [
     white-space: nowrap;
     font-size: 0.7rem;
     letter-spacing: 0.06em;
-    color: var(--c-ink-soft);
+    color: var(--ink-2);
   }
 
   .nav {
@@ -497,7 +528,7 @@ const socials = [
     font-family: var(--font-display);
     font-size: 0.9rem;
     font-weight: 500;
-    color: var(--navy);
+    color: var(--ink);
     cursor: pointer;
     list-style: none;
     white-space: nowrap;
@@ -509,21 +540,21 @@ const socials = [
   }
 
   .nav__item:hover {
-    color: var(--blue);
+    color: var(--purple);
   }
 
   .nav__item :global(svg) {
     transition: rotate 0.25s var(--ease);
-    color: var(--c-ink-soft);
+    color: var(--ink-2);
   }
 
   .mm[open] > .nav__item {
-    color: var(--blue);
+    color: var(--purple);
   }
 
   .mm[open] > .nav__item :global(svg) {
     rotate: 180deg;
-    color: var(--blue);
+    color: var(--purple);
   }
 
   /* --- the mega panel ------------------------------------ */
@@ -534,7 +565,7 @@ const socials = [
     top: 100%;
     background: #ffffff;
     border-bottom: 1px solid var(--line);
-    box-shadow: 0 34px 60px -30px rgba(6, 22, 48, 0.4);
+    box-shadow: 0 34px 60px -30px rgba(37, 37, 56, 0.22);
   }
 
   .mm__grid {
@@ -549,10 +580,11 @@ const socials = [
   .mm__icon {
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    background: var(--mist);
-    color: var(--blue);
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 13px;
+    background: var(--grad-1);
+    color: #ffffff;
   }
 
   .mm__title {
@@ -560,14 +592,14 @@ const socials = [
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 1.1rem;
-    color: var(--navy);
+    color: var(--ink);
   }
 
   .mm__blurb {
     margin-top: 0.5rem;
     font-size: var(--fs-small);
     line-height: 1.6;
-    color: var(--c-ink-soft);
+    color: var(--ink-2);
   }
 
   .mm__open {
@@ -578,7 +610,7 @@ const socials = [
     font-family: var(--font-display);
     font-size: var(--fs-small);
     font-weight: 600;
-    color: var(--blue);
+    color: var(--purple);
   }
 
   .mm__open:hover {
@@ -592,13 +624,13 @@ const socials = [
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--navy);
+    color: var(--ink);
   }
 
   .mm__note {
     margin-top: 0.2rem;
     font-size: var(--fs-micro);
-    color: var(--c-ink-faint, #7b8ba3);
+    color: var(--ink-2);
   }
 
   .mm__list {
@@ -615,18 +647,19 @@ const socials = [
     display: block;
     padding: 0.28rem 0;
     font-size: 0.84rem;
-    color: var(--c-ink-soft);
+    color: var(--ink-2);
     transition: color 0.15s var(--ease);
   }
 
   .mm__list a:hover {
-    color: var(--blue);
+    color: var(--purple);
   }
 
   .mm__feat {
     align-self: start;
-    padding: 1.1rem 1.2rem;
-    background: var(--navy);
+    padding: 1.2rem 1.3rem;
+    border-radius: 16px;
+    background: var(--grad-1);
     color: #ffffff;
   }
 
@@ -640,7 +673,7 @@ const socials = [
     margin-top: 0.45rem;
     font-size: var(--fs-small);
     line-height: 1.55;
-    color: var(--on-soft);
+    color: rgba(255, 255, 255, 0.82);
   }
 
   .mm__feat-cta {
@@ -651,7 +684,7 @@ const socials = [
     font-family: var(--font-display);
     font-size: var(--fs-small);
     font-weight: 600;
-    color: var(--sky);
+    color: #ffffff;
   }
 
   .mm__feat:hover .mm__feat-cta {
@@ -660,16 +693,18 @@ const socials = [
   }
 
   .nav__item--plain {
-    color: var(--c-ink-soft);
+    color: var(--ink-2);
   }
 
   .main__cta {
     display: none;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.65rem 1.2rem;
-    background: var(--navy);
+    padding: 0.7rem 1.3rem;
+    border-radius: 999px;
+    background: var(--grad-1);
     color: #ffffff;
+    box-shadow: 0 12px 26px -14px rgba(231, 76, 135, 0.6);
     font-family: var(--font-display);
     font-size: 0.9rem;
     font-weight: 500;
@@ -678,19 +713,21 @@ const socials = [
   }
 
   .main__cta:hover {
-    background: var(--blue);
+    transform: translateY(-1px);
+    box-shadow: 0 16px 30px -14px rgba(136, 84, 237, 0.65);
   }
 
   /* --- mobile sheet -------------------------------------- */
   .m__btn {
     display: inline-flex;
     align-items: center;
-    padding: 0.55rem 1rem;
-    border: 1px solid var(--navy);
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
     font-family: var(--font-display);
     font-size: 0.9rem;
     font-weight: 500;
-    color: var(--navy);
+    color: var(--ink);
     cursor: pointer;
     list-style: none;
   }
@@ -708,7 +745,7 @@ const socials = [
     overflow-y: auto;
     background: #ffffff;
     border-bottom: 1px solid var(--line);
-    box-shadow: 0 34px 60px -30px rgba(6, 22, 48, 0.4);
+    box-shadow: 0 34px 60px -30px rgba(37, 37, 56, 0.22);
     padding: 0.5rem var(--gutter) 1.25rem;
   }
 
@@ -720,7 +757,7 @@ const socials = [
     border-bottom: 1px solid var(--line);
     font-family: var(--font-display);
     font-weight: 500;
-    color: var(--navy);
+    color: var(--ink);
     cursor: pointer;
     list-style: none;
   }
@@ -745,7 +782,7 @@ const socials = [
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--navy);
+    color: var(--ink);
   }
 
   .m__cols ul {
@@ -756,7 +793,7 @@ const socials = [
     display: block;
     padding: 0.3rem 0;
     font-size: 0.875rem;
-    color: var(--c-ink-soft);
+    color: var(--ink-2);
   }
 
   .m__plain {
@@ -769,7 +806,7 @@ const socials = [
     border-bottom: 1px solid var(--line);
     font-family: var(--font-display);
     font-weight: 500;
-    color: var(--navy);
+    color: var(--ink);
   }
 
   /* ══ breakpoints ════════════════════════════════════════ */

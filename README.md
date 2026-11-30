@@ -47,29 +47,34 @@ imports them** — `About`, `Cases`, `Consultation`, `Contact`, `Faq`, `Footer`,
 build. Delete them when you are sure none will be reused; git history keeps
 them either way.
 
-## Design identity — "Chambers"
+## Design identity
 
-Navy, white and pale blue. Square corners, Poppins for display and Manrope for
-running text.
+White-first and minimal, with pink and purple gradient highlights. Light grey
+and soft lavender alternate the sections; dark charcoal carries the type.
+Plus Jakarta Sans for headings and UI, Inter for running text.
 
-The page sets its own tokens on `body.theme-navy`, in an `is:global` block
-inside `src/pages/index.astro`. `BaseLayout` puts that class on `<body>` via
-its `theme` prop.
+Tokens live on `body.theme-light`, in an `is:global` block inside
+`src/pages/index.astro`. `BaseLayout` puts that class on `<body>`.
 
-| Token          | Value     | Used for                       |
-| -------------- | --------- | ------------------------------ |
-| `--navy`       | `#0b2348` | hero, footer, dark bands       |
-| `--navy-deep`  | `#061630` | gradients, deepest ground      |
-| `--blue`       | `#1f5fd6` | links and accents on white     |
-| `--sky`        | `#9fc5ff` | accents on navy, focus ring    |
-| `--mist`       | `#eef4fc` | tinted panels on white         |
-| `--line`       | `#d3e0f1` | hairlines on white             |
-| `--c-ink`      | `#0b2348` | headings and body on white     |
+| Token      | Value     | Used for                          |
+| ---------- | --------- | --------------------------------- |
+| `--bg`     | `#ffffff` | primary canvas                    |
+| `--bg-2`   | `#f8f9fc` | alternating sections              |
+| `--lav`    | `#f5f1ff` | hero wash, trust band, final CTA  |
+| `--ink`    | `#252538` | headings and body                 |
+| `--ink-2`  | `#73758a` | secondary text                    |
+| `--line`   | `#ececf2` | borders                           |
+| `--pink`   | `#e64b87` | accent                            |
+| `--purple` | `#8753e9` | accent                            |
+| `--blue`   | `#5798f5` | accent                            |
+| `--green`  | `#16b68a` | accent                            |
+| `--orange` | `#f29a32` | accent                            |
 
-One wrinkle worth knowing: `src/styles/global.css` still holds the base tokens
-of the earlier green design, which `body.theme-navy` then overrides. Nothing
-renders green, but the base layer is misleading — fold the navy values into
-`global.css` when the design settles.
+Four gradients (`--grad-1` to `--grad-4`) are used selectively: highlighted
+heading words, primary CTAs, service icon chips and the process cards. The
+five practice cards, the four call-use cards and the five recent matters each
+cycle through the accent set via `is-pink`, `is-purple`, `is-blue`, `is-green`
+and `is-orange`.
 
 ## The consultation offer
 
@@ -130,6 +135,28 @@ It uses [Lenis](https://github.com/darkroomengineering/lenis), pinned in
 `package.json`. Touch screens keep native momentum, `prefers-reduced-motion`
 turns it off, and without JavaScript the page scrolls normally. `lerp` sets how
 long the page glides: lower is longer.
+
+## Languages
+
+`src/data/i18n.ts` holds the page copy in Hindi, Marathi, Gujarati, Tamil and
+Bengali. Every translatable element carries a `data-t` key; the language bar
+in `SiteHeader.astro` swaps the text of all of them and sets
+`document.documentElement.lang`.
+
+English is what ships in the HTML, so the page reads correctly before the
+script runs, with JavaScript off, and for a crawler. The English strings are
+captured on load, so switching back is lossless. A key missing from a
+dictionary keeps its English text, which makes a partial translation degrade
+to a mixed page rather than a broken one. The choice is remembered per viewer
+in `localStorage`, wrapped in try/catch like all storage here.
+
+All five languages currently cover all 123 translatable nodes.
+
+**The translations have not been reviewed by a native speaker.** Legal wording
+carries real consequences — have each language checked before launch. This is
+also client-side text replacement, not real localisation: there is one URL and
+one set of indexed content, so search engines only ever see the English.
+Proper i18n would need a route per language.
 
 ## Deploying
 

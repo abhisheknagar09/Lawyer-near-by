@@ -13,13 +13,13 @@ interface Props {
   ground?: string;
 }
 
-const themeColors = { navy: '#0b2348', fir: '#0e3b2e', mono: '#070708' } as const;
+const themeColors = { light: '#ffffff', navy: '#0b2348', fir: '#0e3b2e' } as const;
 
 const {
   title = 'Lawyer Near By — Decide With the Law on Your Side',
   description =
     'Speak to a practising advocate before you sign, reply or file. Audio or video, in the language you think in. Corporate, civil, criminal, family and property law in Indore and online.',
-  theme = 'navy',
+  theme = 'light',
   ground,
 } = Astro.props;
 ---
@@ -38,7 +38,7 @@ const {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap"
     />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
