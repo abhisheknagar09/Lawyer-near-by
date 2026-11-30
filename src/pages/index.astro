@@ -64,18 +64,22 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
           </p>
 
           <div class="hero__act" data-reveal="up" style="--d:560ms">
-            <a class="cta cta--grad" href={telHref}>
+            <a class="cta cta--grad" href="#contact">
+              <Icon name="phone-call" size={15} />
+              <span data-t="hd.book">Book a call</span>
+            </a>
+            <a class="cta cta--line" href={telHref}>
               <Icon name="phone" size={15} />
               <span data-t="h.call">Call</span>&nbsp;{site.phone}
             </a>
-            <a class="cta cta--line" href="#contact">
-              <span data-t="h.sched">Schedule a call</span>
-              <Icon name="arrow-up-right" size={15} />
-            </a>
           </div>
-          <p class="hero__note" data-reveal="up" style="--d:620ms" data-t="h.note">
-            ₹50 · up to 30 minutes. No obligation to continue.
-          </p>
+
+          <!-- trust line: our own figures, the same ones the stats band shows -->
+          <ul class="hero__trust" data-reveal="up" style="--d:620ms">
+            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="f.3">Bar Council verified</span></li>
+            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span><b>2,400+</b> <span data-t="f.2">matters handled</span></span></li>
+            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="cb.lock">Privileged and confidential</span></li>
+          </ul>
         </div>
 
         <!-- the booking panel: how a consultation call happens -->
@@ -395,7 +399,7 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
   .hero__title {
     margin-top: 1.1rem;
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 1.6rem + 3.9vw, 4.3rem);
+    font-size: clamp(2.4rem, 1.4rem + 3vw, 3.5rem);
     font-weight: 800;
     line-height: 1.06;
     letter-spacing: -0.035em;
@@ -431,10 +435,44 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
     margin-top: 1.9rem;
   }
 
-  .hero__note {
-    margin-top: 0.9rem;
-    font-size: 0.875rem;
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0;
+    margin-top: 1.1rem;
+    font-size: 0.8125rem;
     color: var(--ink-2);
+  }
+
+  .hero__trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+
+  /* " · " after each item but the last, so a wrapped row never starts with one */
+  .hero__trust li:not(:last-child)::after {
+    content: '·';
+    margin-inline: 0.5rem;
+    font-weight: 700;
+  }
+
+  .hero__trust b {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .hero__trust .tick {
+    display: grid;
+    place-items: center;
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--grad-4);
+    color: #ffffff;
   }
 
   /* ── booking panel ────────────────────────────────────── */
@@ -1048,6 +1086,11 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
       justify-content: center;
     }
 
+    /* one trust item per row on a phone, so the separators go */
+    .hero__trust li:not(:last-child)::after {
+      content: none;
+    }
+
     .close__acts .cta {
       width: 100%;
       justify-content: center;
@@ -1083,6 +1126,11 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
   @media (min-width: 900px) {
     .hero__in {
       grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    }
+
+    /* two sentences, two lines: no wrapping inside a sentence on desktop */
+    .hero__title .line > span {
+      white-space: nowrap;
     }
 
     .callbox {
