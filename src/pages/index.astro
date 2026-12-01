@@ -430,8 +430,8 @@ const noteOf = new Map(
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(60% 80% at 8% 0%, rgba(135, 83, 233, 0.1), transparent 60%),
-      radial-gradient(52% 70% at 94% 12%, rgba(230, 75, 135, 0.09), transparent 62%),
+      radial-gradient(60% 80% at 8% 0%, rgba(123, 47, 247, 0.1), transparent 60%),
+      radial-gradient(52% 70% at 94% 12%, rgba(255, 31, 168, 0.09), transparent 62%),
       linear-gradient(180deg, var(--lav), #ffffff 78%);
   }
 
@@ -629,7 +629,7 @@ const noteOf = new Map(
 
   .callbox__steps .is-pink { background: var(--grad-1); }
   .callbox__steps .is-purple { background: var(--grad-2); }
-  .callbox__steps .is-blue { background: linear-gradient(100deg, #5798f5, #12afaf); }
+  .callbox__steps .is-blue { background: linear-gradient(100deg, #0066ff, #0077c8); }
 
   .callbox__steps b {
     display: block;
@@ -788,7 +788,7 @@ const noteOf = new Map(
   .area:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow);
-    border-color: rgba(135, 83, 233, 0.35);
+    border-color: rgba(123, 47, 247, 0.35);
   }
 
   .area .chip,
@@ -872,6 +872,7 @@ const noteOf = new Map(
 
   /* the first practice area carries the gradient and twice the height */
   .area--lead {
+    box-shadow: var(--glow-soft);
     background: var(--grad-1);
     border-color: transparent;
     color: #ffffff;
@@ -1185,6 +1186,13 @@ const noteOf = new Map(
     box-shadow: var(--shadow);
   }
 
+  /* the step numbers are text, so they sit on the text-safe gradients,
+     not the bright neon the icon chips use */
+  .step .step__n { background: var(--grad-1); }
+  .step.is-purple .step__n,
+  .step.is-blue .step__n { background: var(--grad-2); }
+  .step.is-green .step__n { background: var(--grad-4); }
+
   .step__n {
     width: 2.2rem;
     height: 2.2rem;
@@ -1274,7 +1282,7 @@ const noteOf = new Map(
   }
 
   .faq details[open] {
-    border-color: rgba(135, 83, 233, 0.35);
+    border-color: rgba(123, 47, 247, 0.35);
     box-shadow: var(--shadow);
   }
 

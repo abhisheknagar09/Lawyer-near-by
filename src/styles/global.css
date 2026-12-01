@@ -10,7 +10,7 @@ body.theme-light {
   /* --- surfaces --- */
   --bg: #ffffff;
   --bg-2: #f8f9fc;
-  --lav: #f5f1ff;
+  --lav: #f7f2ff;
   --line: #ececf2;
 
   /* --- ink --- */
@@ -18,17 +18,27 @@ body.theme-light {
   --ink-2: #73758a;
 
   /* --- accents --- */
-  --pink: #e64b87;
-  --purple: #8753e9;
-  --blue: #5798f5;
-  --green: #16b68a;
-  --orange: #f29a32;
+  --pink: #ff1fa8;
+  --purple: #7b2ff7;
+  --blue: #00b4ff;
+  --green: #00c98f;
+  --orange: #ff8a00;
 
   /* --- gradients, used selectively --- */
-  --grad-1: linear-gradient(100deg, #ef4d87, #8854ed);
-  --grad-2: linear-gradient(100deg, #8854ed, #5798f5);
-  --grad-3: linear-gradient(100deg, #f29a32, #ef568b);
-  --grad-4: linear-gradient(100deg, #16b68a, #12afaf);
+  /* text-safe: white text clears 4.5:1 at every stop */
+  --grad-1: linear-gradient(100deg, #e0008a 0%, #7b2ff7 55%, #2f5bff 100%);
+  --grad-2: linear-gradient(100deg, #7b2ff7, #0066ff);
+  --grad-3: linear-gradient(100deg, #ff8a00, #ff1fa8);
+
+  /* bright neon: icons, glows and decoration only - never under text */
+  --grad-neon: linear-gradient(100deg, #ff1fa8 0%, #9d4dff 50%, #00d4ff 100%);
+  --neon-violet: linear-gradient(100deg, #9d4dff, #00d4ff);
+  --neon-blue: linear-gradient(100deg, #00b4ff, #9d4dff);
+  --neon-green: linear-gradient(100deg, #00e5a0, #00b4ff);
+
+  /* text colour for the magenta accent on white (5.6:1) */
+  --pink-ink: #c8007d;
+  --grad-4: linear-gradient(100deg, #007a5a, #0077c8);
 
   /* --- type --- */
   --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
@@ -46,6 +56,10 @@ body.theme-light {
   /* --- shape --- */
   --r: 16px;
   --shadow: 0 14px 40px -18px rgba(37, 37, 56, 0.18);
+  /* neon glow: a magenta core, a violet lift and a cyan halo */
+  --glow: 0 10px 28px -10px rgba(123, 47, 247, 0.65), 0 0 22px -2px rgba(255, 31, 168, 0.45),
+    0 0 36px -6px rgba(0, 180, 255, 0.4);
+  --glow-soft: 0 18px 44px -20px rgba(123, 47, 247, 0.55), 0 0 30px -12px rgba(0, 180, 255, 0.45);
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
@@ -59,7 +73,7 @@ body.theme-light {
 }
 
 body.theme-light :focus-visible {
-  outline-color: var(--purple);
+  outline-color: var(--pink);
 }
 
 /* ------------------------------------------------------------

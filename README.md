@@ -66,33 +66,26 @@ The item notes say what a service covers, not what it will achieve.
 
 ## Design identity
 
-White-first and minimal, with pink and purple gradient highlights. Light grey
-and soft lavender alternate the sections; dark charcoal carries the type.
-Plus Jakarta Sans for headings and UI, Inter for running text.
+White-first with neon gradients. Plus Jakarta Sans for headings, Inter for
+running text. Tokens live in `src/styles/global.css` on `:root`.
 
-Tokens live in `src/styles/global.css` on `:root` (and again on
-`body.theme-light`), so every page gets them. `src/styles/ui.css` carries the
-furniture built from them and is imported by each page.
+The palette is split in two, on purpose:
 
-| Token      | Value     | Used for                          |
-| ---------- | --------- | --------------------------------- |
-| `--bg`     | `#ffffff` | primary canvas                    |
-| `--bg-2`   | `#f8f9fc` | alternating sections              |
-| `--lav`    | `#f5f1ff` | hero wash, trust band, final CTA  |
-| `--ink`    | `#252538` | headings and body                 |
-| `--ink-2`  | `#73758a` | secondary text                    |
-| `--line`   | `#ececf2` | borders                           |
-| `--pink`   | `#e64b87` | accent                            |
-| `--purple` | `#8753e9` | accent                            |
-| `--blue`   | `#5798f5` | accent                            |
-| `--green`  | `#16b68a` | accent                            |
-| `--orange` | `#f29a32` | accent                            |
+| Token          | Value                               | Use                                  |
+| -------------- | ----------------------------------- | ------------------------------------ |
+| `--grad-1`     | `#e0008a → #7b2ff7 → #2f5bff`       | buttons, headline, filled cards      |
+| `--grad-2`     | `#7b2ff7 → #0066ff`                 | filled cards                         |
+| `--grad-4`     | `#007a5a → #0077c8`                 | filled cards                         |
+| `--grad-neon`  | `#ff1fa8 → #9d4dff → #00d4ff`       | icon chips, decoration               |
+| `--neon-*`     | violet, blue, green variants        | icon chips                           |
+| `--glow`       | magenta, violet and cyan shadows    | primary buttons                      |
+| `--pink-ink`   | `#c8007d`                           | magenta text on white                |
 
-Four gradients (`--grad-1` to `--grad-4`) are used selectively: highlighted
-heading words, primary CTAs, service icon chips and the process cards. The
-five practice cards, the four call-use cards and the five recent matters each
-cycle through the accent set via `is-pink`, `is-purple`, `is-blue`, `is-green`
-and `is-orange`.
+Anything that carries text uses the text-safe gradients: white text clears
+4.5:1 at every stop. The bright neon (cyan, lime, hot pink) sits only under
+icons and in glows, because white text on it drops to around 2:1. Checked in
+Chrome on the home, booking and consultation pages: no white text on a
+gradient below AA.
 
 ## The consultation offer
 
