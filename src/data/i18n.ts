@@ -339,6 +339,7 @@ export const hi: Dict = {
   "hr.w3": "अनुबंध",
   "hr.w4": "स्टार्टअप",
   "hr.w5": "चेक बाउंस",
+  "hd.menu": "मेनू",
 };
 
 export const mr: Dict = {
@@ -641,6 +642,7 @@ export const mr: Dict = {
   "hr.w3": "करार",
   "hr.w4": "स्टार्टअप",
   "hr.w5": "चेक बाउन्स",
+  "hd.menu": "मेनू",
 };
 
 export const gu: Dict = {
@@ -942,6 +944,7 @@ export const gu: Dict = {
   "hr.w3": "કરાર",
   "hr.w4": "સ્ટાર્ટઅપ",
   "hr.w5": "ચેક બાઉન્સ",
+  "hd.menu": "મેનુ",
 };
 
 export const ta: Dict = {
@@ -1244,6 +1247,7 @@ export const ta: Dict = {
   "hr.w3": "ஒப்பந்தங்கள்",
   "hr.w4": "ஸ்டார்ட்அப்",
   "hr.w5": "காசோலை திரும்புதல்",
+  "hd.menu": "மெனு",
 };
 
 export const bn: Dict = {
@@ -1545,6 +1549,7 @@ export const bn: Dict = {
   "hr.w3": "চুক্তি",
   "hr.w4": "স্টার্টআপ",
   "hr.w5": "চেক বাউন্স",
+  "hd.menu": "মেনু",
 };
 
 export const dicts: Record<string, Dict> = { hi, mr, gu, ta, bn };

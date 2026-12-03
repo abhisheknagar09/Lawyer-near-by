@@ -39,7 +39,7 @@ const socials = [
       <p class="promo__msg">
         <span class="promo__new" data-t="hd.promoNew">Offer</span>
         <strong class="promo__hot"><span data-t="hd.promoPrice">First 15 minutes FREE</span></strong>
-        <span data-t="hd.promo">— talk to a lawyer now, pay only if you continue.</span>
+        <span class="promo__rest" data-t="hd.promo">— talk to a lawyer now, pay only if you continue.</span>
       </p>
       <a class="promo__cta" href={url('/talk-to-lawyer/')}>
         <span data-t="hd.promoCta">Talk now</span> <Icon name="arrow-up-right" size={13} />
@@ -178,8 +178,19 @@ const socials = [
 
       <!-- mobile -->
       <details class="m" data-mm>
-        <summary class="m__btn">Menu</summary>
+        <summary class="m__btn" aria-label="Menu">
+          <span class="m__burger" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="m__label" data-t="hd.menu">Menu</span>
+        </summary>
         <div class="m__sheet">
+          <a class="m__talk" href={url('/talk-to-lawyer/')}>
+            <span class="m__talk-dot" aria-hidden="true"></span>
+            <span>
+              <b data-t="nav.talk">Talk to Lawyer</b>
+              <small data-t="hd.promoPrice">First 15 minutes FREE</small>
+            </span>
+            <Icon name="arrow-up-right" size={16} />
+          </a>
           {
             navMenus.map((group) => (
               <details class="m__group">
@@ -209,10 +220,12 @@ const socials = [
             ))
           }
           <ul class="m__plain">
-            <li><a href={url('/talk-to-lawyer/')} data-t="nav.talk">Talk to Lawyer</a></li>
             {plainNav.map((item) => <li><a href={url(item.href)} data-t={item.key}>{item.label}</a></li>)}
-            <li><a href={url('/book-a-call/')} data-t="hd.book">Book a call</a></li>
           </ul>
+          <a class="m__book" href={url('/book-a-call/')}>
+            <Icon name="phone-call" size={15} />
+            <span data-t="hd.book">Book a call</span>
+          </a>
         </div>
       </details>
     </div>
@@ -226,6 +239,19 @@ const socials = [
   // carrying a data-t key; a key missing from a dictionary keeps its English.
   const langBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lang]'));
   const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-t]'));
+
+  // --- the nav must fit on one line -------------------------------------
+  // Some languages run long (Tamil most of all). When the desktop nav would
+  // overflow the bar, the bar falls back to the menu button, at any width.
+  const mainBar = document.querySelector<HTMLElement>('[data-mainbar]');
+  const mainIn = mainBar?.querySelector<HTMLElement>('.main__in');
+  function fitNav() {
+    if (!mainBar || !mainIn) return;
+    mainBar.classList.remove('is-compact');
+    if (mainIn.scrollWidth > mainIn.clientWidth + 1) mainBar.classList.add('is-compact');
+  }
+  window.addEventListener('resize', fitNav);
+  if (document.fonts) document.fonts.ready.then(fitNav);
 
   let dicts: Record<string, Record<string, string>> = {};
   try {
@@ -245,6 +271,7 @@ const socials = [
     document.documentElement.lang = code;
     // React islands own their DOM; they re-render on this instead
     document.dispatchEvent(new CustomEvent('lnb:lang', { detail: code }));
+    fitNav();
     langBtns.forEach((b) => {
       const on = b.dataset.lang === code;
       b.classList.toggle('is-on', on);
@@ -266,6 +293,8 @@ const socials = [
       } catch {}
     }),
   );
+
+  fitNav();
 
   // --- menus: one open at a time, close on outside click, Escape, or link -
   const dds = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-mm]'));
@@ -354,8 +383,8 @@ const socials = [
   }
 
   @keyframes promo-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); }
-    50% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 203, 87, 0.6); }
+    50% { box-shadow: 0 0 0 6px rgba(255, 203, 87, 0); }
   }
 
   .promo__cta {
@@ -394,8 +423,14 @@ const socials = [
     align-items: center;
     justify-content: center;
     gap: 0.4rem 1rem;
-    flex-wrap: wrap;
-    padding-block: 0.55rem;
+    padding-block: 0.42rem;
+  }
+
+  .promo__msg {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .promo__msg {
@@ -410,13 +445,14 @@ const socials = [
     letter-spacing: 0.01em;
   }
 
+  /* amber, like the offer it introduces */
   .promo__new {
     display: inline-block;
-    margin-right: 0.45rem;
-    padding: 0.12rem 0.55rem;
+    margin-right: 0.5rem;
+    padding: 0.1rem 0.55rem;
     border-radius: 999px;
-    background: #ffffff;
-    color: var(--pink);
+    background: #ffcb57;
+    color: var(--ink);
     font-family: var(--font-display);
     font-size: var(--fs-micro);
     font-weight: 600;
@@ -424,22 +460,25 @@ const socials = [
     text-transform: uppercase;
   }
 
+  /* a white pill: the one thing on the strip to press */
   .promo__cta {
     display: inline-flex;
+    flex: none;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.3rem 0.8rem;
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    gap: 0.3rem;
+    padding: 0.28rem 0.8rem;
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--ink);
     font-family: var(--font-display);
     font-size: var(--fs-micro);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+    font-weight: 700;
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
   }
 
   .promo__cta:hover {
-    background: #ffffff;
-    color: var(--ink);
+    background: #ffcb57;
+    transform: translateX(2px);
   }
 
   /* ══ tier 2 · utility ═══════════════════════════════════ */
@@ -452,7 +491,7 @@ const socials = [
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1.5rem;
-    padding-block: 0.45rem;
+    padding-block: 0.15rem;
   }
 
   .langs {
@@ -461,6 +500,9 @@ const socials = [
     overflow-x: auto;
     scrollbar-width: none;
     min-width: 0;
+    /* fade the last language when the row scrolls on a phone */
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
   }
 
   .langs::-webkit-scrollbar {
@@ -469,7 +511,7 @@ const socials = [
 
   .langs__btn {
     flex: none;
-    padding: 0.35rem 0.65rem;
+    padding: 0.45rem 0.65rem;
     font-size: 0.8125rem;
     color: var(--ink-2);
     border-bottom: 2px solid transparent;
@@ -515,7 +557,7 @@ const socials = [
   }
 
   .socials {
-    display: flex;
+    display: none;
     gap: 0.15rem;
   }
 
@@ -549,14 +591,14 @@ const socials = [
   }
 
   .main.is-stuck {
-    box-shadow: 0 10px 30px -18px rgba(50, 50, 93, 0.18);
+    box-shadow: 0 12px 30px -20px rgba(50, 50, 93, 0.3);
   }
 
   .main__in {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
-    padding-block: 0.8rem;
+    gap: 0.75rem;
+    padding-block: 0.65rem;
   }
 
   .brand {
@@ -594,8 +636,12 @@ const socials = [
   .brand__tag {
     white-space: nowrap;
     font-size: 0.7rem;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.02em;
     color: var(--ink-2);
+  }
+
+  .brand__name {
+    font-weight: 700;
   }
 
   .nav {
@@ -608,7 +654,8 @@ const socials = [
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.55rem 0.8rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 999px;
     font-family: var(--font-display);
     font-size: 0.9rem;
     font-weight: 500;
@@ -616,7 +663,7 @@ const socials = [
     cursor: pointer;
     list-style: none;
     white-space: nowrap;
-    transition: color 0.2s var(--ease);
+    transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
   }
 
   .nav__item::-webkit-details-marker {
@@ -625,6 +672,7 @@ const socials = [
 
   .nav__item:hover {
     color: var(--purple);
+    background: rgba(99, 91, 255, 0.07);
   }
 
   .nav__item :global(svg) {
@@ -634,6 +682,7 @@ const socials = [
 
   .mm[open] > .nav__item {
     color: var(--purple);
+    background: rgba(99, 91, 255, 0.09);
   }
 
   .mm[open] > .nav__item :global(svg) {
@@ -648,14 +697,39 @@ const socials = [
     right: 0;
     top: 100%;
     background: #ffffff;
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 34px 60px -30px rgba(50, 50, 93, 0.22);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 34px 60px -30px rgba(50, 50, 93, 0.3);
+    animation: panel-in 0.22s var(--ease);
+  }
+
+  /* dim the page under an open menu, so the panel reads as a layer; it hangs
+     off the sticky wrapper (a stacking context), so it sits under the panel */
+  .hdr::after {
+    content: '';
+    position: fixed;
+    inset: var(--hdr-h, 10rem) 0 0;
+    z-index: -1;
+    background: rgba(10, 37, 64, 0.28);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s var(--ease), visibility 0.2s;
+  }
+
+  .hdr:has(details[data-mm][open])::after {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
   }
 
   .mm__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 1.6fr)) minmax(0, 1.1fr);
-    gap: 2rem;
+    grid-template-columns: minmax(0, 0.95fr) repeat(2, minmax(0, 1.75fr)) minmax(0, 1fr);
+    gap: 2.25rem;
     padding-block: 1.75rem 2rem;
     max-height: min(70vh, 560px);
     overflow-y: auto;
@@ -729,14 +803,18 @@ const socials = [
 
   .mm__list a {
     display: block;
-    padding: 0.28rem 0;
+    margin-inline: -0.5rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 8px;
     font-size: 0.84rem;
+    line-height: 1.4;
     color: var(--ink-2);
-    transition: color 0.15s var(--ease);
+    transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
   }
 
   .mm__list a:hover {
     color: var(--purple);
+    background: rgba(99, 91, 255, 0.07);
   }
 
   .mm__feat {
@@ -762,6 +840,7 @@ const socials = [
 
   .mm__feat-cta {
     display: inline-flex;
+    white-space: nowrap;
     align-items: center;
     gap: 0.35rem;
     margin-top: 0.9rem;
@@ -777,14 +856,16 @@ const socials = [
   }
 
   .nav__item--plain {
-    color: var(--ink-2);
+    color: var(--ink);
   }
 
-  /* the main way in: navy, with a blurple dot */
+  /* the main way in: a tinted pill with a live dot */
   .nav__item--talk {
-    gap: 0.45rem;
+    gap: 0.5rem;
+    margin-right: 0.25rem;
     font-weight: 600;
-    color: var(--ink);
+    color: var(--purple);
+    background: rgba(99, 91, 255, 0.08);
   }
 
   .nav__item--talk::before {
@@ -797,14 +878,14 @@ const socials = [
   }
 
   .nav__item--talk:hover {
-    color: var(--purple);
+    background: rgba(99, 91, 255, 0.14);
   }
 
   .main__cta {
     display: none;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.7rem 1.3rem;
+    padding: 0.65rem 1.25rem;
     border-radius: 999px;
     background: var(--ink);
     color: #ffffff;
@@ -825,7 +906,8 @@ const socials = [
   .m__btn {
     display: inline-flex;
     align-items: center;
-    padding: 0.55rem 1.1rem;
+    gap: 0.55rem;
+    padding: 0.55rem 1rem;
     border-radius: 999px;
     border: 1.5px solid var(--line);
     font-family: var(--font-display);
@@ -840,6 +922,82 @@ const socials = [
     display: none;
   }
 
+  /* three bars that fold into an X while the sheet is open */
+  .m__burger {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    width: 16px;
+  }
+
+  .m__burger i {
+    display: block;
+    height: 1.75px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.25s var(--ease), opacity 0.2s var(--ease);
+  }
+
+  .m[open] .m__burger i:nth-child(1) { transform: translateY(5.75px) rotate(45deg); }
+  .m[open] .m__burger i:nth-child(2) { opacity: 0; }
+  .m[open] .m__burger i:nth-child(3) { transform: translateY(-5.75px) rotate(-45deg); }
+
+  .m[open] .m__btn {
+    border-color: var(--ink);
+  }
+
+  .m__talk {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0.6rem 0 0.4rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: rgba(99, 91, 255, 0.08);
+    color: var(--ink);
+  }
+
+  .m__talk b {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--purple);
+  }
+
+  .m__talk small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+
+  .m__talk > :global(svg) {
+    margin-left: auto;
+    color: var(--purple);
+  }
+
+  .m__talk-dot {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--purple);
+    box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.18);
+  }
+
+  .m__book {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
   .m__sheet {
     position: absolute;
     left: 0;
@@ -849,8 +1007,9 @@ const socials = [
     overflow-y: auto;
     background: #ffffff;
     border-bottom: 1px solid var(--line);
-    box-shadow: 0 34px 60px -30px rgba(50, 50, 93, 0.22);
-    padding: 0.5rem var(--gutter) 1.25rem;
+    box-shadow: 0 34px 60px -30px rgba(50, 50, 93, 0.3);
+    padding: 0.25rem var(--gutter) 1.25rem;
+    animation: panel-in 0.22s var(--ease);
   }
 
   .m__group summary {
@@ -924,9 +1083,34 @@ const socials = [
   }
 
   /* ══ breakpoints ════════════════════════════════════════ */
-  @media (max-width: 479.9px) {
-    .promo__cta {
+  /* a phone: the offer and the button, on one line */
+  @media (max-width: 639.9px) {
+    .promo__rest {
       display: none;
+    }
+
+    .promo__in {
+      justify-content: space-between;
+    }
+
+    .m__label {
+      display: none;
+    }
+
+    .m__btn {
+      padding: 0.7rem;
+    }
+  }
+
+  /* the language row only fades when it can actually overflow */
+  @media (min-width: 640px) {
+    .langs {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .main__cta {
+      display: inline-flex;
     }
   }
 
@@ -936,9 +1120,14 @@ const socials = [
     }
   }
 
+  @media (min-width: 900px) {
+    .socials {
+      display: flex;
+    }
+  }
+
   @media (min-width: 1040px) {
-    .nav,
-    .main__cta {
+    .nav {
       display: inline-flex;
     }
 
@@ -947,9 +1136,12 @@ const socials = [
     }
   }
 
-  @media (max-width: 1039.9px) {
-    .promo__in {
-      justify-content: flex-start;
-    }
+  /* set by fitNav() when the nav would not fit in the current language */
+  .main.is-compact .nav {
+    display: none;
+  }
+
+  .main.is-compact .m {
+    display: block;
   }
 </style>
