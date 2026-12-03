@@ -37,12 +37,12 @@ const socials = [
 <div class="promo" data-promo>
     <div class="shell promo__in">
       <p class="promo__msg">
-        <span class="promo__new">New</span>
-        <span data-t="hd.promo">Call an advocate directly, or schedule it —</span>
-        <strong><span data-t="hd.promoPrice">₹50 for 30 minutes.</span></strong>
+        <span class="promo__new" data-t="hd.promoNew">Offer</span>
+        <strong class="promo__hot"><span data-t="hd.promoPrice">First 15 minutes FREE</span></strong>
+        <span data-t="hd.promo">— talk to a lawyer now, pay only if you continue.</span>
       </p>
       <a class="promo__cta" href={url('/talk-to-lawyer/')}>
-        <span data-t="hd.promoCta">See the consultation</span> <Icon name="arrow-up-right" size={13} />
+        <span data-t="hd.promoCta">Talk now</span> <Icon name="arrow-up-right" size={13} />
       </a>
     </div>
   </div>
@@ -398,6 +398,13 @@ const socials = [
 
   .promo__msg {
     font-size: var(--fs-small);
+    letter-spacing: 0.01em;
+  }
+
+  /* the offer itself, in warm amber on navy (11:1) */
+  .promo__hot {
+    color: #ffcb57;
+    font-weight: 800;
     letter-spacing: 0.01em;
   }
 

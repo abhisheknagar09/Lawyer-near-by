@@ -54,7 +54,7 @@ const channels = [
 ] as const;
 
 const faqs = [
-  { q: 'What is the difference between the free call and the paid consultation?', a: 'The free call is a first conversation: you explain the matter and we tell you what kind of help it needs. We choose the lawyer for you. The paid consultation is ₹50 for up to 30 minutes with the lawyer you pick, for a proper answer on your matter.' },
+  { q: 'What is the difference between the free 15 minutes and the paid consultation?', a: 'The free call is a first conversation of up to 15 minutes, at no charge: you explain the matter and we tell you what kind of help it needs. We choose the lawyer for you. The paid consultation is ₹50 for up to 30 minutes with the lawyer you pick, for a proper answer on your matter.' },
   { q: 'Why do I choose a lawyer only for the paid consultation?', a: 'For a free call we match you to someone who handles that area. When you pay for a full consultation, you decide who you speak to.' },
   { q: 'When do I pay?', a: 'In advance, before the consultation is confirmed. The free call needs no payment.' },
   { q: 'Can I talk by video or chat instead of a call?', a: 'Yes. Choose phone, video or chat in the questions above. The price of a paid consultation is the same for all three.' },
@@ -168,8 +168,8 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
               <div class="plans" role="group" aria-label="Free call or paid consultation">
                 <button class="plan" type="button" data-v="free" data-label="Free call" aria-pressed="false">
                   <span class="plan__tag" data-t="tl.free">Free call</span>
-                  <b class="plan__price" data-t="tl.freeP">Free</b>
-                  <span class="plan__body" data-t="tl.freeB">A first call about your matter. No need to choose a lawyer — we match one for you.</span>
+                  <b class="plan__price" data-t="tl.freeP">15 min FREE</b>
+                  <span class="plan__body" data-t="tl.freeB">The first 15 minutes are free. A first call about your matter. No need to choose a lawyer — we match one for you.</span>
                 </button>
                 <button class="plan plan--paid" type="button" data-v="paid" data-label="Paid consultation" aria-pressed="false">
                   <span class="plan__tag" data-t="tl.paid">Paid consultation</span>
@@ -388,7 +388,7 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
     };
 
     const message = () => {
-      const plan = ans.plan?.v === 'paid' ? 'a paid ₹50 consultation (up to 30 minutes)' : 'a free call';
+      const plan = ans.plan?.v === 'paid' ? 'a paid ₹50 consultation (up to 30 minutes)' : 'the free first 15 minutes';
       const parts = [
         `Hi, I would like ${plan}.`,
         `Matter: ${ans.matter?.label ?? 'not chosen'}.`,
