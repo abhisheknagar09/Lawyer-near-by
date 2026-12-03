@@ -48,7 +48,7 @@ const socials = [
   </div>
 
 <!-- ══ tier 2 · utility ═════════════════════════════════ -->
-<div class="util">
+<div class="util" data-util>
     <div class="shell util__in">
       <script type="application/json" id="lnb-i18n" set:html={dictJson} is:inline />
 
@@ -329,6 +329,52 @@ const socials = [
     measure();
     window.addEventListener('resize', measure);
     if (document.fonts) document.fonts.ready.then(measure);
+
+    // --- the language bar folds away on the way down, back on the way up --
+    // Near the top it always shows. A few pixels of slack absorb trackpad
+    // jitter. Folding changes the page height above the content, and the
+    // browser nudges scrollY to compensate; read as a scroll, that nudge
+    // would flip the bar straight back (a flicker loop). So while a fold
+    // runs, scroll is ignored, and the baseline is re-read once it settles.
+    // --hdr-h is re-measured then too, for anchor jumps and the backdrop.
+    const util = hdr.querySelector<HTMLElement>('[data-util]');
+    if (util) {
+      let lastY = window.scrollY;
+      let ticking = false;
+      let lockedUntil = 0;
+      const update = () => {
+        ticking = false;
+        const y = window.scrollY;
+        if (performance.now() < lockedUntil) return;
+        const menuOpen = !!hdr.querySelector('details[data-mm][open]');
+        let hide = hdr.classList.contains('util-hidden');
+        if (y < 80) hide = false;
+        else if (y > lastY + 8 && !menuOpen) hide = true;
+        else if (y < lastY - 8) hide = false;
+        if (Math.abs(y - lastY) > 8 || y < 80) lastY = y;
+        if (hide !== hdr.classList.contains('util-hidden')) {
+          hdr.classList.toggle('util-hidden', hide);
+          util.toggleAttribute('inert', hide);
+          lockedUntil = performance.now() + 420;
+          window.setTimeout(() => {
+            lastY = window.scrollY;
+            measure();
+          }, 440);
+        }
+      };
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      }, { passive: true });
+      const remeasure = (e: TransitionEvent) => {
+        if (e.propertyName === 'max-height') measure();
+      };
+      util.addEventListener('transitionend', remeasure);
+      util.addEventListener('transitioncancel', remeasure);
+      update();
+    }
   }
 </script>
 
@@ -483,7 +529,17 @@ const socials = [
 
   /* ══ tier 2 · utility ═══════════════════════════════════ */
   .util {
+    max-height: 4rem;
+    overflow: hidden;
     border-bottom: 1px solid var(--line);
+    transition: max-height 0.3s var(--ease), opacity 0.2s var(--ease);
+  }
+
+  /* folded on the way down the page (see the header script) */
+  .hdr.util-hidden .util {
+    max-height: 0;
+    opacity: 0;
+    border-bottom-width: 0;
   }
 
   .util__in {
