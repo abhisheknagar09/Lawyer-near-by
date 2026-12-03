@@ -31,6 +31,8 @@ src/
     FinalCta.astro        the pastel call-or-email band every page ends on
     SiteFooter.astro
     SmoothScroll.astro
+    rb/                   React Bits components (Aurora, ShinyText, RotatingText)
+                          + HeroIslands.tsx, the homepage hero's React islands
   pages/
     index.astro           the homepage
     talk-to-lawyer.astro  questionnaire, lawyer list, free or paid call
@@ -89,6 +91,23 @@ each hero page sets `--mesh-h` (the mesh ends just above the lede) and
 `--mesh-r` (the slant's high end stays just below the headline). It re-runs on
 resize and on language switch. The lede, buttons and trust row always sit on
 white. Pages with the mesh: home, Talk to Lawyer, Book a call.
+
+## Homepage hero (React Bits)
+
+The hero is centred over three islands built from [React Bits](https://reactbits.dev)
+components, copied into `src/components/rb/` (TS + CSS variants):
+
+- **Aurora** - the moving background (`client:only`). It first checks that
+  WebGL runs on a real GPU; on software WebGL (old phones, GPU-less browsers)
+  it shows a still gradient instead, because software rendering stalls the page.
+- **ShinyText** - the "First 15 minutes FREE" pill.
+- **RotatingText** - "Ask about [Property & RERA / Family matters / ...]".
+
+The headline, lede and buttons stay plain Astro HTML. React owns its islands'
+DOM, so the language bar cannot rewrite them through `data-t`; instead it
+dispatches an `lnb:lang` event and the islands look their text up in the same
+dictionaries (`useLang.ts`). Without JavaScript the pill and the first matter
+still render (server-side), and the aurora is simply absent.
 
 ## The consultation offer
 

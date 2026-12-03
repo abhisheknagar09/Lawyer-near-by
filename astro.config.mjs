@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import react from '@astrojs/react';
 
 /**
  * GitHub Pages serves a project site from /<repo>/, so the deploy workflow
@@ -18,4 +19,6 @@ export default defineConfig({
   // sends that project's requests here ("No cached compile metadata found").
   server: { port: 4400 },
   devToolbar: { enabled: false },
+  // React only for the animated islands from React Bits (src/components/rb/)
+  integrations: [react()],
 });

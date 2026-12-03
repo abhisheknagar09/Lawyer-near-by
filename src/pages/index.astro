@@ -8,6 +8,7 @@ import { callUses, slugify, menus } from '../data/services';
 import FinalCta from '../components/FinalCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/ui.css';
+import { HeroAurora, MatterRotator, OfferPill } from '../components/rb/HeroIslands';
 
 /**
  * Every piece of visible copy carries a data-t key; src/data/i18n.ts holds
@@ -48,95 +49,52 @@ const noteOf = new Map(
   <div class="pg" id="top">
     <!-- ══ hero ════════════════════════════════════════════ -->
     <section class="hero">
+      <!-- React Bits Aurora: decoration only, rendered in the browser -->
+      <div class="hero__fx" aria-hidden="true"><HeroAurora client:only="react" /></div>
+
       <div class="shell hero__in">
-        <div class="hero__copy">
-          <p class="kick" data-reveal="up"><span data-t="h.kick">Talk to an advocate — today, by call</span></p>
+        <div data-reveal="up"><OfferPill client:load href={url('/talk-to-lawyer/')} /></div>
 
-          <h1 class="hero__title lines">
-            {
-              headline.map((line, i) => (
-                <span class="line" style={`--d:${100 + i * 110}ms`}>
-                  <span data-t={`h.l${i}`}>{line}</span>
-                </span>
-              ))
-            }
-          </h1>
+        <h1 class="hero__title lines">
+          {
+            headline.map((line, i) => (
+              <span class="line" style={`--d:${120 + i * 110}ms`}>
+                <span class:list={{ hero__grad: i === headline.length - 1 }} data-t={`h.l${i}`}>{line}</span>
+              </span>
+            ))
+          }
+        </h1>
 
-          <p class="hero__lede" data-reveal="up" style="--d:460ms" data-t="h.lede">
-            Call a practising advocate directly, or schedule the call for a time that suits you.
-            Get a document checked, a property or RERA matter untangled, or a notice answered —
-            in the language you think in.
-          </p>
+        <div class="hero__rot" data-reveal="up" style="--d:360ms"><MatterRotator client:load /></div>
 
-          <div class="hero__act" data-reveal="up" style="--d:560ms">
-            <a class="cta cta--grad" href={url('/book-a-call/')}>
-              <Icon name="phone-call" size={15} />
-              <span data-t="hd.book">Book a call</span>
-            </a>
-            <a class="cta cta--line" href={telHref}>
-              <Icon name="phone" size={15} />
-              <span data-t="h.call">Call</span>&nbsp;{site.phone}
-            </a>
-          </div>
+        <p class="hero__lede" data-reveal="up" style="--d:440ms" data-t="h.lede">
+          Call a practising advocate directly, or schedule the call for a time that suits you.
+          Get a document checked, a property or RERA matter untangled, or a notice answered —
+          in the language you think in.
+        </p>
 
-          <!-- trust line: our own figures, the same ones the stats band shows -->
-          <ul class="hero__trust" data-reveal="up" style="--d:620ms">
-            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="f.3">Bar Council verified</span></li>
-            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span><b>2,400+</b> <span data-t="f.2">matters handled</span></span></li>
-            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="cb.lock">Privileged and confidential</span></li>
-          </ul>
+        <div class="hero__act" data-reveal="up" style="--d:520ms">
+          <a class="cta cta--grad" href={url('/talk-to-lawyer/')}>
+            <Icon name="chat" size={15} />
+            <span data-t="nav.talk">Talk to Lawyer</span>
+          </a>
+          <a class="cta cta--line" href={url('/book-a-call/')}>
+            <Icon name="phone-call" size={15} />
+            <span data-t="hd.book">Book a call</span>
+          </a>
         </div>
 
-        <!-- the booking panel: how a consultation call happens -->
-        <aside class="callbox" aria-label="How a consultation call works" data-reveal="up" style="--d:300ms">
-          <div class="callbox__top">
-            <span class="callbox__ring" aria-hidden="true"><Icon name="phone-call" size={19} /></span>
-            <div>
-              <p class="callbox__kind" data-t="cb.kind">Consultation call</p>
-              <p class="callbox__status">
-                <span class="callbox__dot" aria-hidden="true"></span>
-                <span data-t="cb.status">Advocates available today</span>
-              </p>
-            </div>
-            <span class="callbox__len"><Icon name="clock" size={13} /> <span data-t="cb.min">30 min</span></span>
-          </div>
+        <ul class="hero__trust" data-reveal="up" style="--d:600ms">
+          <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="f.3">Bar Council verified</span></li>
+          <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span><b>2,400+</b> <span data-t="f.2">matters handled</span></span></li>
+          <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="cb.lock">Privileged and confidential</span></li>
+        </ul>
 
-          <ol class="callbox__steps">
-            <li>
-              <span class="is-pink" aria-hidden="true">1</span>
-              <div>
-                <b data-t="cb.s1t">Tell us the matter</b>
-                <p data-t="cb.s1b">Documents, property and RERA, notices, family or business.</p>
-              </div>
-            </li>
-            <li>
-              <span class="is-purple" aria-hidden="true">2</span>
-              <div>
-                <b data-t="cb.s2t">Call now or schedule</b>
-                <p data-t="cb.s2b">Pick a slot that suits you; we confirm your advocate.</p>
-              </div>
-            </li>
-            <li>
-              <span class="is-blue" aria-hidden="true">3</span>
-              <div>
-                <b data-t="cb.s3t">Talk it through</b>
-                <p data-t="cb.s3b">Share your papers on screen and leave knowing your options.</p>
-              </div>
-            </li>
-          </ol>
-
-          <div class="callbox__foot">
-            <p class="callbox__price"><b>₹50</b> <span data-t="cb.for">· up to 30 minutes</span></p>
-            <a class="callbox__go" href="#consultation">
-              <span data-t="cb.go">What it covers</span>
-              <Icon name="arrow-up-right" size={13} />
-            </a>
-          </div>
-          <p class="callbox__lock">
-            <Icon name="shield" size={12} />
-            <span data-t="cb.lock">Privileged and confidential</span>
-          </p>
-        </aside>
+        <ul class="hero__ways" data-reveal="up" style="--d:680ms" aria-label="Ways to talk">
+          <li><Icon name="phone-call" size={15} /> <span data-t="tl.h.call">Phone call</span></li>
+          <li><Icon name="video" size={15} /> <span data-t="tl.h.video">Video call</span></li>
+          <li><Icon name="chat" size={15} /> <span data-t="tl.h.chat">Chat</span></li>
+        </ul>
       </div>
     </section>
 
@@ -422,25 +380,10 @@ const noteOf = new Map(
     <FinalCta />
     <SiteFooter />
   </div>
-  <script>
-    // End the mesh just above the lede, so the copy below the headline
-    // always sits on white whatever the width or language.
-    const hero = document.querySelector<HTMLElement>('.hero');
-    const lede = document.querySelector<HTMLElement>('.hero__lede');
-    if (hero && lede) {
-      const h1 = hero.querySelector<HTMLElement>('.hero__title')!;
-      const fit = () => {
-        hero.style.setProperty('--mesh-h', `${lede.offsetTop - 12}px`);
-        hero.style.setProperty('--mesh-r', `${h1.offsetTop + h1.offsetHeight + 4}px`);
-      };
-      fit();
-      new ResizeObserver(fit).observe(hero);
-    }
-  </script>
 </BaseLayout>
 
 <style>
-  /* ── hero ─────────────────────────────────────────────── */
+  /* ── hero: centred, over a React Bits aurora ───────────── */
   .hero {
     position: relative;
     isolation: isolate;
@@ -448,50 +391,99 @@ const noteOf = new Map(
     background: #ffffff;
   }
 
-  /* the mesh: a slanted band of melting colour behind the headline; the
-     lede, buttons and trust row sit below the slant, on white */
-  .hero::before {
+  /* the aurora fades out before the copy ends */
+  .hero__fx {
+    position: absolute;
+    z-index: -2;
+    inset: 0 0 auto;
+    height: 78%;
+    -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* the same colours, still, where WebGL is software-only */
+  .hero :global(.aurora-still) {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(45% 70% at 12% 10%, rgba(99, 91, 255, 0.55), transparent 70%),
+      radial-gradient(40% 65% at 50% 0%, rgba(169, 96, 238, 0.5), transparent 70%),
+      radial-gradient(40% 70% at 90% 15%, rgba(0, 212, 255, 0.5), transparent 70%);
+  }
+
+  /* a faint engineering grid, strongest at the centre */
+  .hero::after {
     content: '';
     position: absolute;
     z-index: -1;
-    inset: 0 0 auto;
-    height: var(--mesh-h, 25rem);
-    background: var(--mesh);
-    background-size: 140% 140%;
-    /* the slant's high end stays below the headline: the colour-burned
-       text would vanish on white */
-    clip-path: polygon(0 0, 100% 0, 100% var(--mesh-r, 70%), 0 100%);
-    animation: mesh-drift 18s ease-in-out infinite alternate;
-  }
-
-  @keyframes mesh-drift {
-    from { background-position: 0% 0%; }
-    to { background-position: 100% 100%; }
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(10, 37, 64, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(10, 37, 64, 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(60% 55% at 50% 40%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(60% 55% at 50% 40%, #000 0%, transparent 100%);
+    pointer-events: none;
   }
 
   .hero__in {
     display: grid;
-    gap: clamp(2.25rem, 1.4rem + 3vw, 4rem);
+    justify-items: center;
+    text-align: center;
+    padding-block: clamp(3.5rem, 2.4rem + 5vw, 7rem) clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+
+  /* --- the offer pill (React island; classes are global) --- */
+  .hero :global(.offer) {
+    display: inline-flex;
     align-items: center;
-    padding-block: clamp(3rem, 2rem + 4vw, 6rem) clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
-  }
-
-  /* the kick sits on the mesh: navy, not blurple */
-  .hero .kick {
-    color: var(--ink);
-  }
-
-  /* dark text colour-burned into the mesh: it takes the colours of
-     whatever it sits on, and reads near-black where it leaves it */
-  .hero__title {
-    margin-top: 1.1rem;
+    gap: 0.6rem;
+    padding: 0.32rem 0.95rem 0.32rem 0.32rem;
+    border: 1px solid rgba(99, 91, 255, 0.25);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px -18px rgba(50, 50, 93, 0.45);
     font-family: var(--font-display);
-    font-size: clamp(2.6rem, 1.4rem + 4vw, 4.6rem);
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+
+  .hero :global(.offer:hover) {
+    transform: translateY(-2px);
+    box-shadow: var(--glow);
+  }
+
+  .hero :global(.offer__tag) {
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .hero :global(.offer__arrow) {
+    color: var(--purple);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .hero :global(.offer:hover .offer__arrow) {
+    transform: translateX(3px);
+  }
+
+  .hero__title {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.7rem, 1.2rem + 5.4vw, 5.6rem);
     font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    color: #3a3a3a;
-    mix-blend-mode: color-burn;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--ink);
   }
 
   .hero__title .line {
@@ -499,9 +491,41 @@ const noteOf = new Map(
     margin-bottom: -0.14em;
   }
 
+  .hero__grad {
+    background: var(--grad-1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--purple);
+  }
+
+  /* --- "Ask about [matter]" (React island) --- */
+  .hero__rot {
+    margin-top: 1.3rem;
+  }
+
+  .hero :global(.ask-about) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.65rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink-2);
+  }
+
+  .hero :global(.ask-about__pill) {
+    border-radius: 0.5em;
+    color: #ffffff;
+    box-shadow: 0 12px 28px -12px rgba(99, 91, 255, 0.7);
+  }
+
   .hero__lede {
-    margin-top: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem);
-    max-width: 44ch;
+    max-width: 56ch;
+    margin-top: 1.4rem;
     font-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
     line-height: 1.7;
     color: var(--ink-2);
@@ -510,17 +534,18 @@ const noteOf = new Map(
   .hero__act {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    justify-content: center;
     gap: 0.8rem;
-    margin-top: 1.9rem;
+    margin-top: 2rem;
   }
 
   .hero__trust {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 0.35rem 0;
-    margin-top: 1.1rem;
+    margin-top: 1.4rem;
     font-size: 0.8125rem;
     color: var(--ink-2);
   }
@@ -532,7 +557,6 @@ const noteOf = new Map(
     white-space: nowrap;
   }
 
-  /* " · " after each item but the last, so a wrapped row never starts with one */
   .hero__trust li:not(:last-child)::after {
     content: '·';
     margin-inline: 0.5rem;
@@ -555,181 +579,33 @@ const noteOf = new Map(
     color: #ffffff;
   }
 
-  /* ── booking panel ────────────────────────────────────── */
-  .callbox {
-    background: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: calc(var(--r) + 4px);
-    box-shadow: var(--glow-soft);
-    overflow: hidden;
-  }
-
-  .callbox__top {
+  /* --- phone / video / chat, as glass chips --- */
+  .hero__ways {
     display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    padding: 1.1rem 1.25rem;
-    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+    margin-top: 2.2rem;
   }
 
-  .callbox__ring {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex: none;
-    border-radius: 13px;
-    background: var(--grad-1);
-    color: #ffffff;
-  }
-
-  .has-motion .callbox__ring::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 13px;
-    border: 1.5px solid var(--pink);
-    animation: ring-pulse 2.4s ease-out infinite;
-  }
-
-  @keyframes ring-pulse {
-    0% { transform: scale(1); opacity: 0.8; }
-    70%, 100% { transform: scale(1.5); opacity: 0; }
-  }
-
-  .callbox__kind {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--ink);
-  }
-
-  .callbox__status {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.1rem;
-    font-size: 0.75rem;
-    color: var(--green);
-    font-weight: 500;
-  }
-
-  .callbox__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green);
-  }
-
-  .callbox__len {
+  .hero__ways li {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    margin-left: auto;
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    background: var(--lav);
+    gap: 0.45rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.8);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     font-family: var(--font-display);
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--purple);
-    white-space: nowrap;
-  }
-
-  .callbox__steps {
-    display: grid;
-    gap: 1rem;
-    padding: 1.15rem 1.25rem;
-  }
-
-  .callbox__steps li {
-    display: flex;
-    gap: 0.85rem;
-  }
-
-  .callbox__steps li > span {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    flex: none;
-    border-radius: 9px;
-    font-family: var(--font-display);
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #ffffff;
-  }
-
-  .callbox__steps .is-pink { background: var(--grad-1); }
-  .callbox__steps .is-purple { background: var(--grad-2); }
-  .callbox__steps .is-blue { background: linear-gradient(100deg, #0066d6, #0077c8); }
-
-  .callbox__steps b {
-    display: block;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--ink);
-  }
-
-  .callbox__steps p {
-    margin-top: 0.15rem;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: var(--ink-2);
-  }
-
-  .callbox__foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.95rem 1.25rem;
-    border-top: 1px solid var(--line);
-    background: var(--bg-2);
-  }
-
-  .callbox__price {
-    font-size: 0.875rem;
-    color: var(--ink-2);
-  }
-
-  .callbox__price b {
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    font-weight: 800;
-    background: var(--grad-1);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: var(--pink);
-  }
-
-  .callbox__go {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-family: var(--font-display);
-    font-size: 0.875rem;
+    font-size: 0.86rem;
     font-weight: 600;
+    color: var(--ink);
+  }
+
+  .hero__ways :global(svg) {
     color: var(--purple);
-    white-space: nowrap;
-  }
-
-  .callbox__go:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .callbox__lock {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.55rem 1.25rem 0.75rem;
-    background: var(--bg-2);
-    font-size: 0.75rem;
-    color: var(--ink-2);
   }
 
   /* ── trust figures ────────────────────────────────────── */
@@ -1422,12 +1298,6 @@ const noteOf = new Map(
   }
 
   @media (min-width: 900px) {
-    /* the copy column is wide enough for the trust row to sit on one line
-       with room to spare; the booking card is capped at 26.5rem anyway */
-    .hero__in {
-      grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
-    }
-
     /* two sentences, two lines: no wrapping inside a sentence on desktop */
     .hero__title .line > span {
       white-space: nowrap;
@@ -1442,11 +1312,6 @@ const noteOf = new Map(
   }
 
   @media (min-width: 900px) {
-    .callbox {
-      justify-self: end;
-      width: min(100%, 26.5rem);
-    }
-
     .split {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       align-items: start;
@@ -1514,9 +1379,4 @@ const noteOf = new Map(
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .has-motion .callbox__ring::after {
-      animation: none;
-    }
-  }
 </style>

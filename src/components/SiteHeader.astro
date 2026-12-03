@@ -243,6 +243,8 @@ const socials = [
       el.textContent = text ?? english.get(el) ?? el.textContent;
     });
     document.documentElement.lang = code;
+    // React islands own their DOM; they re-render on this instead
+    document.dispatchEvent(new CustomEvent('lnb:lang', { detail: code }));
     langBtns.forEach((b) => {
       const on = b.dataset.lang === code;
       b.classList.toggle('is-on', on);
