@@ -18,7 +18,8 @@ const year = new Date().getFullYear();
     </div>
 
     <nav class="foot__nav" aria-label="Footer">
-      {menus.map((m) => <a href={url(m.page)} data-t={m.labelKey}>{m.label}</a>)}
+      <a href={url('/talk-to-lawyer/')} data-t="nav.talk">Talk to Lawyer</a>
+      {menus.filter((m) => m.slug !== 'consultation').map((m) => <a href={url(m.page)} data-t={m.labelKey}>{m.label}</a>)}
       <a href={url('/')} data-t="ft.home">Home</a>
     </nav>
 

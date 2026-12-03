@@ -1,0 +1,1333 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { site } from '../data/site';
+import { languages } from '../data/services';
+import { lawyers, matters, sample } from '../data/lawyers';
+import '../styles/ui.css';
+
+/**
+ * Talk to a Lawyer. A short questionnaire, then a choice:
+ *   - a free call: no lawyer to choose, we match one;
+ *   - a paid consultation (₹50 for up to 30 minutes): choose a lawyer from
+ *     the list below the questionnaire, paid in advance.
+ *
+ * Frontend only, by design. Answers live in the page and fill the call,
+ * WhatsApp and email links; nothing is posted, no slot is reserved, and
+ * there is no payment gateway - the "pay" step says so plainly and hands
+ * over to WhatsApp or a call instead.
+ */
+
+const howTo = [
+  { id: 'call', icon: 'phone-call', label: 'Phone call' },
+  { id: 'video', icon: 'video', label: 'Video call' },
+  { id: 'chat', icon: 'chat', label: 'Chat' },
+] as const;
+
+const whens = ['As soon as possible', 'Today', 'Tomorrow', 'Later this week'] as const;
+
+const steps = [
+  { icon: 'chat', title: 'Answer a few questions', body: 'What the matter is, how you want to talk, your language and when. Under a minute.' },
+  { icon: 'sparkle', title: 'Choose free or paid', body: 'A free call needs nothing else. For a paid consultation, pick your lawyer from the list.' },
+  { icon: 'wallet', title: 'Paid? Pay in advance', body: '₹50 for up to 30 minutes, paid before the consultation is confirmed.' },
+  { icon: 'phone-call', title: 'Talk it through', body: 'By phone, video or chat, in your language. Leave knowing where you stand.' },
+] as const;
+
+const channels = [
+  {
+    icon: 'phone-call', tint: 'purple', title: 'Phone call',
+    body: 'The simplest way to talk. Nothing to install, any phone works.',
+    points: ['Call us, or we call you at your time', 'Works on any mobile or landline', 'Share papers after by WhatsApp or email'],
+  },
+  {
+    icon: 'video', tint: 'blue', title: 'Video call',
+    body: 'Face to face, for when there are papers to go through together.',
+    points: ['Hold a document up or share your screen', 'A joining link is sent before the call', 'Opens in the browser, no app needed'],
+  },
+  {
+    icon: 'chat', tint: 'green', title: 'Chat',
+    body: 'Type it out, at your own pace, and keep a written record.',
+    points: ['Send photos of notices or agreements', 'Reply when it suits you', 'The conversation stays with you'],
+  },
+] as const;
+
+const faqs = [
+  { q: 'What is the difference between the free call and the paid consultation?', a: 'The free call is a first conversation: you explain the matter and we tell you what kind of help it needs. We choose the lawyer for you. The paid consultation is ₹50 for up to 30 minutes with the lawyer you pick, for a proper answer on your matter.' },
+  { q: 'Why do I choose a lawyer only for the paid consultation?', a: 'For a free call we match you to someone who handles that area. When you pay for a full consultation, you decide who you speak to.' },
+  { q: 'When do I pay?', a: 'In advance, before the consultation is confirmed. The free call needs no payment.' },
+  { q: 'Can I talk by video or chat instead of a call?', a: 'Yes. Choose phone, video or chat in the questions above. The price of a paid consultation is the same for all three.' },
+  { q: 'Is what I share confidential?', a: 'Yes. What you tell an advocate is covered by advocate–client privilege.' },
+  { q: 'Which languages can I talk in?', a: 'English, Hindi, Marathi, Gujarati, Tamil or Bengali. Pick yours in the questions.' },
+] as const;
+
+const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+const waBase = `https://wa.me/${site.phone.replace(/[^\d]/g, '')}`;
+const mailBase = `mailto:${site.email}`;
+const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
+---
+
+<BaseLayout
+  theme="light"
+  title={`Talk to a Lawyer — ${site.name}`}
+  description="Answer a few questions, then take a free call or a ₹50 consultation for up to 30 minutes with the lawyer you choose. Phone, video or chat, in six languages."
+>
+  <SiteHeader />
+
+  <div class="pg" id="top">
+    <!-- ══ hero ════════════════════════════════════════════ -->
+    <section class="hero" data-mesh>
+      <div class="shell hero__in">
+        <p class="kick" data-reveal="up" data-t="tl.kick">Talk to a Lawyer · phone, video or chat</p>
+        <h1 class="hero__h1 lines">
+          <span class="line" style="--d:100ms"><span data-t="tl.l0">Tell us what happened.</span></span>
+          <span class="line" style="--d:210ms"><span data-t="tl.l1">We find your lawyer.</span></span>
+        </h1>
+        <p class="hero__lede" data-reveal="up" style="--d:420ms" data-mesh-end data-t="tl.lede">
+          A few quick questions, then choose a free call — we match the lawyer — or a paid
+          consultation with the lawyer you pick, at ₹50 for up to 30 minutes.
+        </p>
+        <div class="hero__act" data-reveal="up" style="--d:500ms">
+          <a class="cta cta--grad" href="#ask"><Icon name="chat" size={15} /> <span data-t="tl.start">Start the questions</span></a>
+          <a class="cta cta--line" href="#lawyers"><Icon name="users" size={15} /> <span data-t="tl.browse">Browse lawyers</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ questionnaire ═══════════════════════════════════ -->
+    <section class="sec ask" id="ask" aria-labelledby="ask-h">
+      <div class="shell ask__in">
+        <div class="bot" data-bot>
+          <div class="bot__top">
+            <span class="bot__face" aria-hidden="true"><Icon name="scale" size={18} /></span>
+            <div>
+              <h2 class="bot__name" id="ask-h" data-t="tl.botName">Lawyer Near By assistant</h2>
+              <p class="bot__sub" data-t="tl.botSub">Six questions · under a minute</p>
+            </div>
+            <span class="bot__prog" aria-hidden="true"><i data-prog></i></span>
+          </div>
+
+          <ol class="thread">
+            <!-- 1 · matter -->
+            <li class="q" data-q="matter">
+              <p class="bubble"><b>1</b> <span data-t="tl.q1">Hi! What is your matter about?</span></p>
+              <div class="opts" role="group" aria-label="Matter">
+                {matters.map((m, i) => (
+                  <button class="opt" type="button" data-v={m.id} data-label={m.label} aria-pressed="false">
+                    <Icon name={m.icon as any} size={14} /> <span data-t={`bk.m${i}`}>{m.label}</span>
+                  </button>
+                ))}
+              </div>
+            </li>
+
+            <!-- 2 · how -->
+            <li class="q" data-q="mode">
+              <p class="bubble"><b>2</b> <span data-t="tl.q2">How would you like to talk?</span></p>
+              <div class="opts" role="group" aria-label="How to talk">
+                {howTo.map((h) => (
+                  <button class="opt" type="button" data-v={h.id} data-label={h.label} aria-pressed="false">
+                    <Icon name={h.icon as any} size={14} /> <span data-t={`tl.h.${h.id}`}>{h.label}</span>
+                  </button>
+                ))}
+              </div>
+            </li>
+
+            <!-- 3 · language -->
+            <li class="q" data-q="lang">
+              <p class="bubble"><b>3</b> <span data-t="tl.q3">Which language suits you best?</span></p>
+              <div class="opts" role="group" aria-label="Language">
+                {languages.map((l) => (
+                  <button class="opt" type="button" data-v={l.code} data-label={l.label} lang={l.code} aria-pressed="false">{l.label}</button>
+                ))}
+              </div>
+            </li>
+
+            <!-- 4 · when -->
+            <li class="q" data-q="when">
+              <p class="bubble"><b>4</b> <span data-t="tl.q4">When would you like to talk?</span></p>
+              <div class="opts" role="group" aria-label="When">
+                {whens.map((w, i) => (
+                  <button class="opt" type="button" data-v={w} data-label={w} aria-pressed="false"><span data-t={`tl.w${i}`}>{w}</span></button>
+                ))}
+              </div>
+            </li>
+
+            <!-- 5 · a line about it -->
+            <li class="q" data-q="note">
+              <label class="bubble" for="tl-note"><b>5</b> <span data-t="tl.q5">In a line or two, what happened? (optional)</span></label>
+              <div class="note">
+                <textarea id="tl-note" rows="3" maxlength="400" placeholder="e.g. The builder has delayed possession by two years" data-note></textarea>
+                <button class="opt opt--next" type="button" data-next><span data-t="tl.next">Continue</span> <Icon name="chevron-right" size={14} /></button>
+              </div>
+            </li>
+
+            <!-- 6 · free or paid -->
+            <li class="q" data-q="plan">
+              <p class="bubble"><b>6</b> <span data-t="tl.q6">How would you like to go ahead?</span></p>
+              <div class="plans" role="group" aria-label="Free call or paid consultation">
+                <button class="plan" type="button" data-v="free" data-label="Free call" aria-pressed="false">
+                  <span class="plan__tag" data-t="tl.free">Free call</span>
+                  <b class="plan__price" data-t="tl.freeP">Free</b>
+                  <span class="plan__body" data-t="tl.freeB">A first call about your matter. No need to choose a lawyer — we match one for you.</span>
+                </button>
+                <button class="plan plan--paid" type="button" data-v="paid" data-label="Paid consultation" aria-pressed="false">
+                  <span class="plan__tag" data-t="tl.paid">Paid consultation</span>
+                  <b class="plan__price">₹50 <small data-t="tl.paidFor">· up to 30 min</small></b>
+                  <span class="plan__body" data-t="tl.paidB">Choose your lawyer from the list below. Paid in advance.</span>
+                </button>
+              </div>
+            </li>
+          </ol>
+
+          <!-- result: shown once a plan is chosen -->
+          <div class="res" data-res hidden>
+            <div class="res__free" data-res-free hidden>
+              <p class="res__h"><Icon name="check" size={16} stroke={2.4} /> <span data-t="tl.rfH">Your free call request is ready</span></p>
+              <p class="res__p" data-t="tl.rfP">Send it on WhatsApp or email, or call us now. We match a lawyer for your matter and confirm the time.</p>
+            </div>
+            <div class="res__paid" data-res-paid hidden>
+              <p class="res__h"><Icon name="users" size={16} /> <span data-t="tl.rpH">Now choose your lawyer</span></p>
+              <p class="res__p" data-t="tl.rpP">Pick a lawyer from the list below. Lawyers who handle your kind of matter are shown first.</p>
+              <a class="cta cta--grad res__go" href="#lawyers"><span data-t="tl.rpGo">Choose a lawyer</span> <Icon name="chevron-down" size={14} /></a>
+            </div>
+            <p class="res__msg" aria-live="polite" data-msg></p>
+            <div class="res__acts" data-res-acts hidden>
+              <a class="cta cta--grad" href={waBase} rel="noopener" data-wa><Icon name="whatsapp" size={15} /> <span data-t="tl.sendWa">Send on WhatsApp</span></a>
+              <a class="cta cta--line" href={telHref}><Icon name="phone" size={15} /> <span data-t="bk.callnow">Call now</span></a>
+              <a class="cta cta--line" href={mailBase} data-mail><Icon name="mail" size={15} /> <span data-t="bk.email">Email</span></a>
+            </div>
+          </div>
+
+          <p class="bot__foot"><Icon name="shield" size={12} /> <span data-t="tl.foot">Nothing is sent until you tap. Your answers stay on this page.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ lawyers ═════════════════════════════════════════ -->
+    <section class="sec sec--grey" id="lawyers" aria-labelledby="law-h">
+      <div class="shell">
+        <div class="centre" data-reveal="up">
+          <p class="kick" data-t="tl.lk">Choose your lawyer</p>
+          <h2 class="h2" id="law-h" data-t="tl.lh">Lawyers for a paid consultation</h2>
+          <p class="lede" data-t="tl.ll">Needed only for the paid consultation. For a free call, we choose for you.</p>
+          {sample && <p class="sample"><Icon name="sparkle" size={12} /> <span data-t="tl.sample">Sample profiles — the panel is being finalised</span></p>}
+        </div>
+
+        <ul class="lawyers" data-lawyers>
+          {lawyers.map((l, i) => (
+            <li class="law tilt" data-reveal="up" style={`--d:${(i % 3) * 70}ms`} data-areas={l.areas.join(' ')} data-id={l.id} data-name={l.name}>
+              <div class="law__top">
+                <span class="law__av" aria-hidden="true">{l.initials}</span>
+                <div>
+                  <h3 class="law__name">{l.name}</h3>
+                  <p class="law__city"><Icon name="pin" size={12} /> {l.city}</p>
+                </div>
+                <span class="law__match" data-t="tl.match">Matches your matter</span>
+              </div>
+              <p class="law__focus">{l.focus}</p>
+              <p class="law__row"><Icon name="globe" size={13} /> {l.languages.join(', ')}</p>
+              <ul class="law__modes" aria-label="Ways to talk">
+                {l.modes.map((m) => <li><Icon name={m === 'call' ? 'phone-call' : m === 'video' ? 'video' : 'chat'} size={12} /> {modeLabel[m]}</li>)}
+              </ul>
+              <button class="law__pick" type="button" data-pick aria-pressed="false">
+                <span class="law__pick-off" data-t="tl.pick">Choose for ₹50 consultation</span>
+                <span class="law__pick-on"><Icon name="check" size={14} stroke={2.4} /> <span data-t="tl.picked">Chosen</span></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <!-- pay step: appears once a lawyer is chosen -->
+        <div class="pay" data-pay hidden>
+          <div class="pay__who">
+            <span class="law__av" aria-hidden="true" data-pay-av></span>
+            <div>
+              <p class="pay__k" data-t="tl.payK">Paid consultation with</p>
+              <p class="pay__name" data-pay-name></p>
+            </div>
+          </div>
+          <p class="pay__price"><b>₹50</b> <span data-t="tl.paidFor">· up to 30 min</span></p>
+          <button class="cta cta--grad" type="button" data-pay-btn><Icon name="wallet" size={15} /> <span data-t="tl.payBtn">Pay ₹50 &amp; confirm</span></button>
+          <p class="pay__note" data-pay-note hidden>
+            <span data-t="tl.payNote">Online payment is not switched on yet. Send your request on WhatsApp — your lawyer and answers are already in the message — and we share how to pay in advance.</span>
+            <a class="cta cta--line" href={waBase} rel="noopener" data-pay-wa><Icon name="whatsapp" size={15} /> <span data-t="tl.sendWa">Send on WhatsApp</span></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ how it works ════════════════════════════════════ -->
+    <section class="sec" id="how">
+      <div class="shell">
+        <div class="centre" data-reveal="up">
+          <p class="kick" data-t="pr.kick">How it works</p>
+          <h2 class="h2" data-t="tl.howH">How a consultation works</h2>
+        </div>
+        <ol class="how">
+          {steps.map((s, i) => (
+            <li class="how__step" data-reveal="up" style={`--d:${i * 80}ms`}>
+              <span class="how__n" aria-hidden="true">{i + 1}</span>
+              <span class="how__ic" aria-hidden="true"><Icon name={s.icon as any} size={18} /></span>
+              <h3 data-t={`tl.s${i}t`}>{s.title}</h3>
+              <p data-t={`tl.s${i}b`}>{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- ══ chat / call / video ═════════════════════════════ -->
+    <section class="sec sec--grey" id="ways">
+      <div class="shell">
+        <div class="centre" data-reveal="up">
+          <p class="kick" data-t="tl.wk">Chat, call or video</p>
+          <h2 class="h2" data-t="tl.wh">Talk the way that suits the matter</h2>
+        </div>
+        <ul class="chans">
+          {channels.map((c, i) => (
+            <li class={`chan tilt is-${c.tint}`} data-reveal="up" style={`--d:${i * 80}ms`}>
+              <span class="chip" aria-hidden="true"><Icon name={c.icon as any} size={19} /></span>
+              <h3 data-t={`tl.c${i}t`}>{c.title}</h3>
+              <p class="chan__body" data-t={`tl.c${i}b`}>{c.body}</p>
+              <ul class="chan__pts">
+                {c.points.map((p, j) => <li><Icon name="check" size={13} stroke={2.2} /> <span data-t={`tl.c${i}p${j}`}>{p}</span></li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══ faq ═════════════════════════════════════════════ -->
+    <section class="sec" id="faqs">
+      <div class="shell">
+        <div class="centre" data-reveal="up">
+          <p class="kick" data-t="q.kick">FAQs</p>
+          <h2 class="h2" data-t="tl.fh">Before you talk to a lawyer</h2>
+        </div>
+        <ul class="faq" data-reveal="up">
+          {faqs.map((f, i) => (
+            <li>
+              <details name="tl-faq" open={i === 0}>
+                <summary>
+                  <span data-t={`tl.f${i}q`}>{f.q}</span>
+                  <span class="faq__mark" aria-hidden="true"><Icon name="plus" size={17} /></span>
+                </summary>
+                <p data-t={`tl.f${i}a`}>{f.a}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══ closing CTA, centred ════════════════════════════ -->
+    <section class="end" data-mesh-end-section>
+      <div class="shell end__in" data-reveal="up">
+        <h2 class="h2" data-t="tl.endH">Ready to talk to a lawyer?</h2>
+        <p class="lede" data-t="tl.endL">Six quick questions, then a free call or a ₹50 consultation with the lawyer you choose.</p>
+        <a class="cta cta--grad end__cta" href="#ask"><Icon name="phone-call" size={16} /> <span data-t="nav.talk">Talk to Lawyer</span></a>
+      </div>
+    </section>
+
+    <SiteFooter />
+  </div>
+</BaseLayout>
+
+<script>
+  // ── mesh: end it just above the lede, so the copy stays on white
+  const hero = document.querySelector<HTMLElement>('[data-mesh]');
+  const lede = document.querySelector<HTMLElement>('[data-mesh-end]');
+  if (hero && lede) {
+    const h1 = hero.querySelector<HTMLElement>('.hero__h1')!;
+      const fit = () => {
+        hero.style.setProperty('--mesh-h', `${lede.offsetTop - 12}px`);
+        hero.style.setProperty('--mesh-r', `${h1.offsetTop + h1.offsetHeight + 4}px`);
+      };
+    fit();
+    new ResizeObserver(fit).observe(hero);
+  }
+
+  // ── the questionnaire. Without JS every question shows at once and the
+  //    contact links still work; with it, each answer reveals the next.
+  const bot = document.querySelector<HTMLElement>('[data-bot]');
+  if (bot) {
+    const qs = Array.from(bot.querySelectorAll<HTMLElement>('[data-q]'));
+    const prog = bot.querySelector<HTMLElement>('[data-prog]')!;
+    const res = bot.querySelector<HTMLElement>('[data-res]')!;
+    const resFree = bot.querySelector<HTMLElement>('[data-res-free]')!;
+    const resPaid = bot.querySelector<HTMLElement>('[data-res-paid]')!;
+    const acts = bot.querySelector<HTMLElement>('[data-res-acts]')!;
+    const msgEl = bot.querySelector<HTMLElement>('[data-msg]')!;
+    const wa = bot.querySelector<HTMLAnchorElement>('[data-wa]')!;
+    const mail = bot.querySelector<HTMLAnchorElement>('[data-mail]')!;
+    const note = bot.querySelector<HTMLTextAreaElement>('[data-note]')!;
+    const waBase = wa.href.split('?')[0];
+    const mailBase = mail.href.split('?')[0];
+
+    const lawList = document.querySelector<HTMLElement>('[data-lawyers]')!;
+    const cards = Array.from(lawList.querySelectorAll<HTMLElement>('.law'));
+    const pay = document.querySelector<HTMLElement>('[data-pay]')!;
+    const payName = pay.querySelector<HTMLElement>('[data-pay-name]')!;
+    const payAv = pay.querySelector<HTMLElement>('[data-pay-av]')!;
+    const payBtn = pay.querySelector<HTMLButtonElement>('[data-pay-btn]')!;
+    const payNote = pay.querySelector<HTMLElement>('[data-pay-note]')!;
+    const payWa = pay.querySelector<HTMLAnchorElement>('[data-pay-wa]')!;
+
+    const ans: Record<string, { v: string; label: string } | undefined> = {};
+    let lawyer: HTMLElement | null = null;
+    let reached = 0;
+
+    bot.classList.add('is-live');
+
+    const show = (n: number) => {
+      reached = Math.max(reached, n);
+      qs.forEach((q, i) => q.classList.toggle('is-later', i > reached));
+      prog.style.width = `${(Math.min(reached, qs.length) / qs.length) * 100}%`;
+    };
+
+    const message = () => {
+      const plan = ans.plan?.v === 'paid' ? 'a paid ₹50 consultation (up to 30 minutes)' : 'a free call';
+      const parts = [
+        `Hi, I would like ${plan}.`,
+        `Matter: ${ans.matter?.label ?? 'not chosen'}.`,
+        `How: ${ans.mode?.label ?? 'phone call'}. Language: ${ans.lang?.label ?? 'English'}. When: ${ans.when?.label ?? 'as soon as possible'}.`,
+      ];
+      if (ans.plan?.v === 'paid' && lawyer) parts.push(`Lawyer: ${lawyer.dataset.name}.`);
+      if (note.value.trim()) parts.push(`About it: ${note.value.trim()}`);
+      return parts.join(' ');
+    };
+
+    const sync = () => {
+      const msg = message();
+      const subject = ans.plan?.v === 'paid' ? 'Paid consultation request' : 'Free call request';
+      wa.href = payWa.href = `${waBase}?text=${encodeURIComponent(msg)}`;
+      mail.href = `${mailBase}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+
+      const plan = ans.plan?.v;
+      res.hidden = !plan;
+      resFree.hidden = plan !== 'free';
+      resPaid.hidden = plan !== 'paid';
+      acts.hidden = plan !== 'free';
+      msgEl.textContent = plan === 'free' ? `“${msg}”` : '';
+
+      // lawyers who handle the chosen matter come first and are marked
+      const m = ans.matter?.v;
+      cards.forEach((c) => {
+        const hit = !!m && c.dataset.areas!.split(' ').includes(m);
+        c.classList.toggle('is-match', hit);
+        c.style.order = hit ? '0' : '1';
+      });
+    };
+
+    // answer buttons
+    qs.forEach((q, i) => {
+      const key = q.dataset.q!;
+      const opts = Array.from(q.querySelectorAll<HTMLButtonElement>('[data-v]'));
+      opts.forEach((b) =>
+        b.addEventListener('click', () => {
+          opts.forEach((o) => {
+            const on = o === b;
+            o.classList.toggle('is-on', on);
+            o.setAttribute('aria-pressed', String(on));
+          });
+          ans[key] = { v: b.dataset.v!, label: b.dataset.label! };
+          show(i + 1);
+          sync();
+          if (key === 'plan' && b.dataset.v === 'paid' && !lawyer) {
+            lawList.closest('section')!.scrollIntoView({ behavior: 'smooth' });
+          }
+        }),
+      );
+    });
+    bot.querySelector('[data-next]')!.addEventListener('click', () => { show(5); sync(); });
+    note.addEventListener('input', sync);
+
+    // choosing a lawyer: switches the plan to paid and opens the pay step
+    cards.forEach((c) =>
+      c.querySelector<HTMLButtonElement>('[data-pick]')!.addEventListener('click', (e) => {
+        lawyer = c;
+        cards.forEach((o) => {
+          const on = o === c;
+          o.classList.toggle('is-picked', on);
+          o.querySelector('[data-pick]')!.setAttribute('aria-pressed', String(on));
+        });
+        const paid = bot.querySelector<HTMLButtonElement>('[data-q="plan"] [data-v="paid"]')!;
+        if (ans.plan?.v !== 'paid') paid.click();
+        payName.textContent = c.dataset.name!;
+        payAv.textContent = c.querySelector('.law__av')!.textContent;
+        pay.hidden = false;
+        payNote.hidden = true;
+        sync();
+        (e.currentTarget as HTMLElement).blur();
+        pay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }),
+    );
+
+    // no gateway: say so, and hand over to WhatsApp with everything filled in
+    payBtn.addEventListener('click', () => {
+      payNote.hidden = false;
+      sync();
+    });
+
+    show(0);
+    sync();
+  }
+</script>
+
+<style>
+  /* ── hero: the slanted mesh, as on the homepage ─────────── */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: var(--mesh-h, 18rem);
+    background: var(--mesh);
+    background-size: 140% 140%;
+    /* the slant's high end stays below the headline: the colour-burned
+       text would vanish on white */
+    clip-path: polygon(0 0, 100% 0, 100% var(--mesh-r, 70%), 0 100%);
+    animation: mesh-drift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes mesh-drift {
+    from { background-position: 0% 0%; }
+    to { background-position: 100% 100%; }
+  }
+
+  .hero__in {
+    padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+
+  .hero .kick {
+    color: var(--ink);
+  }
+
+  .hero__h1 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.3rem + 4vw, 4.4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    color: #3a3a3a;
+    mix-blend-mode: color-burn;
+  }
+
+  .hero__h1 .line {
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+
+  .hero__lede {
+    margin-top: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem);
+    max-width: 54ch;
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  .hero__act {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.6rem;
+  }
+
+  /* ── shared bits ───────────────────────────────────────── */
+  .centre {
+    max-width: 46rem;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .centre .kick {
+    margin-inline: auto;
+  }
+
+  .lede {
+    margin-top: 0.9rem;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+
+  /* ── questionnaire ─────────────────────────────────────── */
+  .ask {
+    padding-top: clamp(1rem, 0.6rem + 1.5vw, 2rem);
+  }
+
+  .bot {
+    max-width: 46rem;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--glow-soft);
+    overflow: hidden;
+  }
+
+  .bot__top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.25rem;
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .bot__face {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--grad-neon);
+  }
+
+  .bot__name {
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .bot__sub {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .bot__prog {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .bot__prog i {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #ffcb57, #a960ee, #00d4ff);
+    transition: width 0.4s var(--ease);
+  }
+
+  .thread {
+    display: grid;
+    gap: 1.35rem;
+    padding: 1.4rem 1.25rem 0.4rem;
+  }
+
+  .q {
+    display: grid;
+    gap: 0.7rem;
+    animation: q-in 0.45s var(--ease) both;
+  }
+
+  .bot.is-live .q.is-later {
+    display: none;
+  }
+
+  @keyframes q-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .bubble {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.7rem 1rem;
+    border-radius: 4px 16px 16px 16px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+
+  .bubble b {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 0.7rem;
+    transform: translateY(-1px);
+  }
+
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s, transform 0.2s;
+  }
+
+  .opt:hover {
+    border-color: var(--purple);
+    transform: translateY(-1px);
+  }
+
+  .opt.is-on {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #ffffff;
+  }
+
+  .opt--next {
+    align-self: flex-start;
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #ffffff;
+  }
+
+  .note {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .note textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--ink);
+    resize: vertical;
+  }
+
+  .note textarea:focus {
+    outline: none;
+    border-color: var(--purple);
+    box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.15);
+  }
+
+  .plans {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .plan {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1rem 1.1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    background: #ffffff;
+    text-align: left;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+
+  .plan:hover {
+    border-color: var(--purple);
+    transform: translateY(-2px);
+  }
+
+  .plan.is-on {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.18);
+  }
+
+  .plan__tag {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--purple);
+  }
+
+  .plan__price {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .plan__price small {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    letter-spacing: 0;
+  }
+
+  .plan__body {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .res {
+    margin: 1rem 1.25rem 0;
+    padding: 1.1rem 1.15rem;
+    border-radius: 16px;
+    background: var(--lav);
+    border: 1px solid rgba(99, 91, 255, 0.2);
+  }
+
+  .res__h {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .res__h :global(svg) {
+    color: var(--purple);
+  }
+
+  .res__p {
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .res__go {
+    margin-top: 0.9rem;
+  }
+
+  .res__msg:not(:empty) {
+    margin-top: 0.8rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    background: #ffffff;
+    font-size: 0.82rem;
+    font-style: italic;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .res__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+  }
+
+  .res__acts[hidden],
+  .res [hidden] {
+    display: none;
+  }
+
+  .bot__foot {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1.1rem;
+    padding: 0.8rem 1.25rem;
+    border-top: 1px solid var(--line);
+    background: var(--bg-2);
+    font-size: 0.76rem;
+    color: var(--ink-2);
+  }
+
+  /* ── lawyers ───────────────────────────────────────────── */
+  .sample {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.9rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(255, 154, 31, 0.14);
+    color: #9a4a00;
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  .lawyers {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  }
+
+  .law {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 10px 30px -24px rgba(50, 50, 93, 0.4);
+  }
+
+  .law.is-match {
+    border-color: rgba(99, 91, 255, 0.45);
+  }
+
+  .law.is-picked {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.18), var(--glow);
+  }
+
+  .law__top {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .law__av {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--grad-1);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .law__name {
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .law__city {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+
+  .law__match {
+    display: none;
+    margin-left: auto;
+    padding: 0.22rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(99, 91, 255, 0.1);
+    color: var(--purple);
+    font-size: 0.68rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .law.is-match .law__match {
+    display: inline-block;
+  }
+
+  .law__focus {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+
+  .law__row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--ink-2);
+  }
+
+  .law__modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .law__modes li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    font-size: 0.74rem;
+    color: var(--ink-2);
+  }
+
+  .law__pick {
+    margin-top: auto;
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+
+  .law__pick:hover {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .law__pick-on {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  .law.is-picked .law__pick {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #ffffff;
+  }
+
+  .law.is-picked .law__pick-on {
+    display: inline-flex;
+  }
+
+  .law.is-picked .law__pick-off {
+    display: none;
+  }
+
+  .pay {
+    display: grid;
+    gap: 1rem;
+    align-items: center;
+    max-width: 52rem;
+    margin: 1.75rem auto 0;
+    padding: 1.15rem 1.3rem;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 1.5px solid var(--purple);
+    box-shadow: var(--glow-soft);
+  }
+
+  .pay[hidden] {
+    display: none;
+  }
+
+  .pay__who {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .pay__k {
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+
+  .pay__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .pay__price {
+    color: var(--ink-2);
+    font-size: 0.9rem;
+  }
+
+  .pay__price b {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .pay__note {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: rgba(255, 154, 31, 0.1);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .pay__note[hidden] {
+    display: none;
+  }
+
+  /* ── how it works ──────────────────────────────────────── */
+  .how {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    counter-reset: none;
+  }
+
+  .how__step {
+    position: relative;
+    padding: 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #ffffff;
+  }
+
+  .how__n {
+    position: absolute;
+    top: 1rem;
+    right: 1.2rem;
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--line);
+  }
+
+  .how__ic {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .how__step h3 {
+    margin-top: 1rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .how__step p {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  /* ── chat / call / video ───────────────────────────────── */
+  .chans {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  }
+
+  .chan {
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #ffffff;
+  }
+
+  .chan h3 {
+    margin-top: 1rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .chan__body {
+    margin-top: 0.4rem;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .chan__pts {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .chan__pts li {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+
+  .chan__pts :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--purple);
+  }
+
+  /* ── faq ───────────────────────────────────────────────── */
+  .faq {
+    max-width: 48rem;
+    margin: clamp(1.75rem, 1.2rem + 2vw, 2.5rem) auto 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .faq li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 0.2rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__mark {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--bg-2);
+    color: var(--ink);
+    transition: transform 0.25s var(--ease), background-color 0.25s;
+  }
+
+  .faq details[open] .faq__mark {
+    transform: rotate(45deg);
+    background: var(--purple);
+    color: #ffffff;
+  }
+
+  .faq details p {
+    padding: 0 2.6rem 1.2rem 0.2rem;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  /* ── closing CTA, centred ──────────────────────────────── */
+  .end {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+  }
+
+  .end::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    height: 45%;
+    background: var(--mesh);
+    opacity: 0.35;
+    clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .end__in {
+    padding-block: clamp(3.5rem, 2.4rem + 4vw, 6rem);
+    text-align: center;
+  }
+
+  .end .h2 {
+    margin-top: 0;
+  }
+
+  .end .lede {
+    max-width: 46ch;
+    margin-inline: auto;
+  }
+
+  .end__cta {
+    margin-top: 1.6rem;
+    padding: 1rem 1.9rem;
+    font-size: 1rem;
+  }
+
+  /* ── wider screens ─────────────────────────────────────── */
+  @media (min-width: 620px) {
+    .plans {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .lawyers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .how {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pay {
+      grid-template-columns: 1fr auto auto;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .lawyers,
+    .chans {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .how {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .thread,
+    .bot__top {
+      padding-inline: 1.6rem;
+    }
+
+    .res {
+      margin-inline: 1.6rem;
+    }
+  }
+
+  @media (max-width: 559.9px) {
+    .hero__act .cta,
+    .res__acts .cta,
+    .pay .cta {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero::before {
+      animation: none;
+    }
+
+    .q {
+      animation: none;
+    }
+  }
+</style>

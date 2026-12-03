@@ -19,6 +19,7 @@ src/
   data/site.ts            page copy: stats, practice cards, cases, process, FAQs
   data/services.ts        the four service groups: menus AND detail pages, one source
   data/i18n.ts            page copy in Hindi, Marathi, Gujarati, Tamil, Bengali
+  data/lawyers.ts         lawyer profiles + matter list for /talk-to-lawyer/ (SAMPLE)
   styles/global.css       design tokens, reset, .shell
   styles/ui.css           shared page furniture: .sec, .kick, .h2, .cta, .chip, .tag
   styles/motion.css       reveal, marquee and float utilities
@@ -32,6 +33,8 @@ src/
     SmoothScroll.astro
   pages/
     index.astro           the homepage
+    talk-to-lawyer.astro  questionnaire, lawyer list, free or paid call
+    book-a-call.astro     the quick call-booking page
     services/[slug].astro one template, four pages
 public/images/
 ```
@@ -66,26 +69,26 @@ The item notes say what a service covers, not what it will achieve.
 
 ## Design identity
 
-White-first with neon gradients. Plus Jakarta Sans for headings, Inter for
-running text. Tokens live in `src/styles/global.css` on `:root`.
+White, deep navy ink (`#0a2540`), a blurple accent (`#635bff`) and a slanted
+mesh-gradient hero. Plus Jakarta Sans for headings, Inter for running text.
+Tokens live in `src/styles/global.css` on `:root`. No pink.
 
-The palette is split in two, on purpose:
+| Token          | Value                                  | Use                               |
+| -------------- | -------------------------------------- | --------------------------------- |
+| `--ink`        | `#0a2540`                              | text, primary buttons             |
+| `--purple`     | `#635bff`                              | accent text, hover, eyebrows      |
+| `--grad-1`     | `#635bff → #6a4bf0 → #0066d6`          | anything white text sits on       |
+| `--grad-neon`  | `#a960ee → #635bff → #00d4ff`          | icon chips, decoration only       |
+| `--mesh`       | amber, violet, sky and blurple blobs   | the hero band                     |
+| `--glow`       | layered navy shadows                   | buttons and cards on hover        |
 
-| Token          | Value                               | Use                                  |
-| -------------- | ----------------------------------- | ------------------------------------ |
-| `--grad-1`     | `#e0008a → #7b2ff7 → #2f5bff`       | buttons, headline, filled cards      |
-| `--grad-2`     | `#7b2ff7 → #0066ff`                 | filled cards                         |
-| `--grad-4`     | `#007a5a → #0077c8`                 | filled cards                         |
-| `--grad-neon`  | `#ff1fa8 → #9d4dff → #00d4ff`       | icon chips, decoration               |
-| `--neon-*`     | violet, blue, green variants        | icon chips                           |
-| `--glow`       | magenta, violet and cyan shadows    | primary buttons                      |
-| `--pink-ink`   | `#c8007d`                           | magenta text on white                |
-
-Anything that carries text uses the text-safe gradients: white text clears
-4.5:1 at every stop. The bright neon (cyan, lime, hot pink) sits only under
-icons and in glows, because white text on it drops to around 2:1. Checked in
-Chrome on the home, booking and consultation pages: no white text on a
-gradient below AA.
+**The hero mesh.** `.hero::before` paints `--mesh`, clipped to a slant. The
+headline is `#3a3a3a` with `mix-blend-mode: color-burn`, so it takes on the
+colours beneath it. On white that blend turns text white, so a small script on
+each hero page sets `--mesh-h` (the mesh ends just above the lede) and
+`--mesh-r` (the slant's high end stays just below the headline). It re-runs on
+resize and on language switch. The lede, buttons and trust row always sit on
+white. Pages with the mesh: home, Talk to Lawyer, Book a call.
 
 ## The consultation offer
 
@@ -204,6 +207,14 @@ PUBLIC_BASE_PATH=/Lawyer-near-by npm run build
 ```
 
 ## Before launch
+
+- **Lawyer profiles in `src/data/lawyers.ts` are samples, not real people.**
+  Replace them with the actual panel, with each advocate's consent, then set
+  `sample = false` to drop the "Sample profiles" label on /talk-to-lawyer/.
+- **Payment is not wired up.** "Pay ₹50 & confirm" on /talk-to-lawyer/ explains
+  that online payment is not on yet and hands over to WhatsApp, with the
+  chosen lawyer and answers filled in. Connecting a real gateway is a separate
+  job (backend, keys, refunds, receipts).
 
 - **The hero portrait** (`chambers.jpg`) is presented as a member of the firm.
   If it is stock or generated imagery rather than a real advocate, replace it —

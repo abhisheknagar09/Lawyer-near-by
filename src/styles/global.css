@@ -9,36 +9,44 @@
 body.theme-light {
   /* --- surfaces --- */
   --bg: #ffffff;
-  --bg-2: #f8f9fc;
-  --lav: #f7f2ff;
-  --line: #ececf2;
+  --bg-2: #f6f9fc;
+  --lav: #f5f4ff;
+  --line: #e3e8ee;
 
-  /* --- ink --- */
-  --ink: #252538;
-  --ink-2: #73758a;
+  /* --- ink: deep navy, slate for body copy --- */
+  --ink: #0a2540;
+  --ink-2: #425466;
 
-  /* --- accents --- */
-  --pink: #ff1fa8;
-  --purple: #7b2ff7;
-  --blue: #00b4ff;
-  --green: #00c98f;
-  --orange: #ff8a00;
+  /* --- accents (names kept so components need no rewrite) --- */
+  --pink: #635bff;      /* blurple, the main accent */
+  --purple: #635bff;
+  --blue: #0066d6;
+  --green: #0e8a62;
+  --orange: #ff9a1f;
 
-  /* --- gradients, used selectively --- */
   /* text-safe: white text clears 4.5:1 at every stop */
-  --grad-1: linear-gradient(100deg, #e0008a 0%, #7b2ff7 55%, #2f5bff 100%);
-  --grad-2: linear-gradient(100deg, #7b2ff7, #0066ff);
-  --grad-3: linear-gradient(100deg, #ff8a00, #ff1fa8);
+  --grad-1: linear-gradient(100deg, #635bff 0%, #6a4bf0 50%, #0066d6 100%);
+  --grad-2: linear-gradient(100deg, #6a4bf0, #0066d6);
+  --grad-4: linear-gradient(100deg, #635bff, #0066d6);
 
-  /* bright neon: icons, glows and decoration only - never under text */
-  --grad-neon: linear-gradient(100deg, #ff1fa8 0%, #9d4dff 50%, #00d4ff 100%);
-  --neon-violet: linear-gradient(100deg, #9d4dff, #00d4ff);
-  --neon-blue: linear-gradient(100deg, #00b4ff, #9d4dff);
-  --neon-green: linear-gradient(100deg, #00e5a0, #00b4ff);
+  /* decorative only: icons, glows, the hero mesh - never under text */
+  --grad-3: linear-gradient(135deg, #ffcb57, #ff9a1f);
+  --grad-neon: linear-gradient(135deg, #a960ee 0%, #635bff 50%, #00d4ff 100%);
+  --neon-violet: linear-gradient(135deg, #a960ee, #635bff);
+  --neon-blue: linear-gradient(135deg, #00d4ff, #635bff);
+  --neon-green: linear-gradient(135deg, #00d4b4, #0073e6);
 
-  /* text colour for the magenta accent on white (5.6:1) */
-  --pink-ink: #c8007d;
-  --grad-4: linear-gradient(100deg, #007a5a, #0077c8);
+  /* the hero mesh: amber, violet, sky and blurple blobs melting together */
+  --mesh:
+    radial-gradient(38% 60% at 12% 52%, #ffcb57 0%, rgba(255, 203, 87, 0) 70%),
+    radial-gradient(42% 62% at 28% 92%, #80e9ff 0%, rgba(128, 233, 255, 0) 70%),
+    radial-gradient(48% 70% at 70% 22%, #a960ee 0%, rgba(169, 96, 238, 0) 72%),
+    radial-gradient(40% 60% at 42% 6%, #7a73ff 0%, rgba(122, 115, 255, 0) 70%),
+    radial-gradient(40% 60% at 96% 70%, #90e0ff 0%, rgba(144, 224, 255, 0) 70%),
+    linear-gradient(120deg, #c7a8ff 0%, #a960ee 40%, #8fd3ff 100%);
+
+  /* text colour for the accent on white */
+  --pink-ink: #4f46e5;
 
   /* --- type --- */
   --font-display: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
@@ -53,23 +61,21 @@ body.theme-light {
   --gutter: clamp(1rem, 0.4rem + 2.4vw, 2.5rem);
   --section-y: clamp(3rem, 2rem + 3.6vw, 5.5rem);
 
-  /* --- shape --- */
+  /* --- shape: layered navy shadows --- */
   --r: 16px;
-  --shadow: 0 14px 40px -18px rgba(37, 37, 56, 0.18);
-  /* neon glow: a magenta core, a violet lift and a cyan halo */
-  --glow: 0 10px 28px -10px rgba(123, 47, 247, 0.65), 0 0 22px -2px rgba(255, 31, 168, 0.45),
-    0 0 36px -6px rgba(0, 180, 255, 0.4);
-  --glow-soft: 0 18px 44px -20px rgba(123, 47, 247, 0.55), 0 0 30px -12px rgba(0, 180, 255, 0.45);
+  --shadow: 0 30px 60px -30px rgba(50, 50, 93, 0.25), 0 18px 36px -18px rgba(0, 0, 0, 0.12);
+  --glow: 0 13px 27px -5px rgba(50, 50, 93, 0.25), 0 8px 16px -8px rgba(0, 0, 0, 0.3);
+  --glow-soft: 0 30px 60px -12px rgba(50, 50, 93, 0.25), 0 18px 36px -18px rgba(0, 0, 0, 0.3);
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   /* the skip link and focus ring read these */
   --c-page: #ffffff;
-  --c-fir: #252538;
+  --c-fir: #0a2540;
   --c-on-fir: #ffffff;
-  --c-ink: #252538;
-  --c-ink-soft: #73758a;
-  --c-ink-faint: #9b9db0;
+  --c-ink: #0a2540;
+  --c-ink-soft: #425466;
+  --c-ink-faint: #8792a2;
 }
 
 body.theme-light :focus-visible {

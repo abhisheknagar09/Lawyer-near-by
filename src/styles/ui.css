@@ -25,15 +25,10 @@
 /* --- gradient eyebrow --- */
 .kick {
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  background: var(--grad-1);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: var(--pink);
+  letter-spacing: 0.02em;
+  color: var(--purple);
   width: fit-content;
 }
 
@@ -62,8 +57,7 @@
 .split__body .pull {
   margin-top: 1.25rem;
   padding-left: 1.1rem;
-  border-left: 3px solid transparent;
-  border-image: var(--grad-1) 1;
+  border-left: 3px solid var(--purple);
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.1rem;
@@ -89,17 +83,15 @@
   transform: translateY(-2px);
 }
 
+/* the primary button: solid navy, blurple on hover */
 .cta--grad {
-  background: var(--grad-1);
-  background-size: 160% 100%;
-  background-position: 0% 50%;
+  background: var(--ink);
   color: #ffffff;
-  box-shadow: var(--glow);
 }
 
 .cta--grad:hover {
-  box-shadow: var(--glow), 0 0 48px -8px rgba(0, 180, 255, 0.55);
-  background-position: 100% 50%;
+  background: var(--purple);
+  box-shadow: var(--glow);
 }
 
 .cta--line {
@@ -155,15 +147,15 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: rgba(123, 47, 247, 0.1);
+  background: rgba(99, 91, 255, 0.1);
   color: var(--purple);
 }
 
-.is-pink .tag { background: rgba(255, 31, 168, 0.1); color: var(--pink-ink); }
-.is-purple .tag { background: rgba(123, 47, 247, 0.1); color: var(--purple); }
-.is-blue .tag { background: rgba(0, 180, 255, 0.12); color: #0077c8; }
+.is-pink .tag { background: rgba(169, 96, 238, 0.1); color: var(--pink-ink); }
+.is-purple .tag { background: rgba(99, 91, 255, 0.1); color: var(--purple); }
+.is-blue .tag { background: rgba(0, 102, 214, 0.1); color: #0066d6; }
 .is-green .tag { background: rgba(0, 201, 143, 0.12); color: #00875c; }
-.is-orange .tag { background: rgba(255, 138, 0, 0.14); color: #c25e00; }
+.is-orange .tag { background: rgba(255, 154, 31, 0.14); color: #c25e00; }
 
 /* --- pointer tilt ---
    BaseLayout marks a card .settled on first pointer contact after it has

@@ -88,7 +88,7 @@ const mailBase = `mailto:${site.email}`;
           <p class="kick" data-reveal="up" data-t="bk.kick">Consultation call · ₹50 for 30 minutes</p>
           <h1 class="hero__h1 lines">
             <span class="line" style="--d:100ms"><span data-t="bk.l0">Talk to a verified</span></span>
-            <span class="line" style="--d:210ms"><span class="hero__grad" data-t="bk.l1">advocate, by call.</span></span>
+            <span class="line" style="--d:210ms"><span data-t="bk.l1">advocate, by call.</span></span>
           </h1>
           <p class="hero__lede" data-reveal="up" style="--d:420ms" data-t="bk.hl">
             Pick what the call is about and when suits you. Then call us, or send the request on
@@ -297,6 +297,19 @@ const mailBase = `mailto:${site.email}`;
 </BaseLayout>
 
 <script>
+  // the mesh ends just above the lede, its slant just below the headline
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const lede = hero?.querySelector<HTMLElement>('.hero__lede');
+  const h1 = hero?.querySelector<HTMLElement>('.hero__h1');
+  if (hero && lede && h1) {
+    const fit = () => {
+      hero.style.setProperty('--mesh-h', `${lede.offsetTop - 12}px`);
+      hero.style.setProperty('--mesh-r', `${h1.offsetTop + h1.offsetHeight + 4}px`);
+    };
+    fit();
+    new ResizeObserver(fit).observe(hero);
+  }
+
   // The composer: the chosen matter and time are written into the three
   // links. Nothing leaves the page until the visitor taps one of them.
   const root = document.querySelector<HTMLElement>('[data-book]');
@@ -338,10 +351,32 @@ const mailBase = `mailto:${site.email}`;
 <style>
   /* ── hero ───────────────────────────────────────────────── */
   .hero {
-    background:
-      radial-gradient(60% 80% at 8% 0%, rgba(123, 47, 247, 0.1), transparent 60%),
-      radial-gradient(52% 70% at 94% 12%, rgba(255, 31, 168, 0.09), transparent 62%),
-      linear-gradient(180deg, var(--lav), #ffffff 78%);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  /* the slanted mesh, as on the homepage; its high end stays below the
+     colour-burned headline, which would vanish on white */
+  .hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: var(--mesh-h, 20rem);
+    background: var(--mesh);
+    background-size: 140% 140%;
+    clip-path: polygon(0 0, 100% 0, 100% var(--mesh-r, 70%), 0 100%);
+    animation: mesh-drift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes mesh-drift {
+    from { background-position: 0% 0%; }
+    to { background-position: 100% 100%; }
+  }
+
+  .hero .kick {
+    color: var(--ink);
   }
 
   .hero__in {
@@ -354,11 +389,12 @@ const mailBase = `mailto:${site.email}`;
   .hero__h1 {
     margin-top: 1rem;
     font-family: var(--font-display);
-    font-size: clamp(2.2rem, 1.3rem + 2.9vw, 3.4rem);
+    font-size: clamp(2.4rem, 1.3rem + 3.6vw, 4rem);
     font-weight: 800;
-    line-height: 1.06;
-    letter-spacing: -0.035em;
-    color: var(--ink);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    color: #3a3a3a;
+    mix-blend-mode: color-burn;
   }
 
   .hero__h1 .line {
@@ -366,16 +402,8 @@ const mailBase = `mailto:${site.email}`;
     margin-bottom: -0.14em;
   }
 
-  .hero__grad {
-    background: var(--grad-1);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: var(--purple);
-  }
-
   .hero__lede {
-    margin-top: 1.2rem;
+    margin-top: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
     max-width: 46ch;
     line-height: 1.7;
     color: var(--ink-2);
@@ -798,7 +826,7 @@ const mailBase = `mailto:${site.email}`;
   }
 
   .faq details[open] {
-    border-color: rgba(123, 47, 247, 0.35);
+    border-color: rgba(99, 91, 255, 0.35);
     box-shadow: var(--shadow);
   }
 

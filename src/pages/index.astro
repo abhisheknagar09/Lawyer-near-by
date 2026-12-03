@@ -56,7 +56,7 @@ const noteOf = new Map(
             {
               headline.map((line, i) => (
                 <span class="line" style={`--d:${100 + i * 110}ms`}>
-                  <span class:list={{ 'hero__grad': i === headline.length - 1 }} data-t={`h.l${i}`}>{line}</span>
+                  <span data-t={`h.l${i}`}>{line}</span>
                 </span>
               ))
             }
@@ -422,34 +422,76 @@ const noteOf = new Map(
     <FinalCta />
     <SiteFooter />
   </div>
+  <script>
+    // End the mesh just above the lede, so the copy below the headline
+    // always sits on white whatever the width or language.
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const lede = document.querySelector<HTMLElement>('.hero__lede');
+    if (hero && lede) {
+      const h1 = hero.querySelector<HTMLElement>('.hero__title')!;
+      const fit = () => {
+        hero.style.setProperty('--mesh-h', `${lede.offsetTop - 12}px`);
+        hero.style.setProperty('--mesh-r', `${h1.offsetTop + h1.offsetHeight + 4}px`);
+      };
+      fit();
+      new ResizeObserver(fit).observe(hero);
+    }
+  </script>
 </BaseLayout>
 
 <style>
   /* ── hero ─────────────────────────────────────────────── */
   .hero {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
-    background:
-      radial-gradient(60% 80% at 8% 0%, rgba(123, 47, 247, 0.1), transparent 60%),
-      radial-gradient(52% 70% at 94% 12%, rgba(255, 31, 168, 0.09), transparent 62%),
-      linear-gradient(180deg, var(--lav), #ffffff 78%);
+    background: #ffffff;
+  }
+
+  /* the mesh: a slanted band of melting colour behind the headline; the
+     lede, buttons and trust row sit below the slant, on white */
+  .hero::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: var(--mesh-h, 25rem);
+    background: var(--mesh);
+    background-size: 140% 140%;
+    /* the slant's high end stays below the headline: the colour-burned
+       text would vanish on white */
+    clip-path: polygon(0 0, 100% 0, 100% var(--mesh-r, 70%), 0 100%);
+    animation: mesh-drift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes mesh-drift {
+    from { background-position: 0% 0%; }
+    to { background-position: 100% 100%; }
   }
 
   .hero__in {
     display: grid;
     gap: clamp(2.25rem, 1.4rem + 3vw, 4rem);
     align-items: center;
-    padding-block: clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem) clamp(2.5rem, 1.6rem + 3.4vw, 4.5rem);
   }
 
+  /* the kick sits on the mesh: navy, not blurple */
+  .hero .kick {
+    color: var(--ink);
+  }
+
+  /* dark text colour-burned into the mesh: it takes the colours of
+     whatever it sits on, and reads near-black where it leaves it */
   .hero__title {
     margin-top: 1.1rem;
     font-family: var(--font-display);
-    font-size: clamp(2.4rem, 1.4rem + 3vw, 3.5rem);
+    font-size: clamp(2.6rem, 1.4rem + 4vw, 4.6rem);
     font-weight: 800;
-    line-height: 1.06;
-    letter-spacing: -0.035em;
-    color: var(--ink);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    color: #3a3a3a;
+    mix-blend-mode: color-burn;
   }
 
   .hero__title .line {
@@ -457,16 +499,8 @@ const noteOf = new Map(
     margin-bottom: -0.14em;
   }
 
-  .hero__grad {
-    background: var(--grad-1);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: var(--purple);
-  }
-
   .hero__lede {
-    margin-top: 1.4rem;
+    margin-top: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem);
     max-width: 44ch;
     font-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
     line-height: 1.7;
@@ -524,9 +558,9 @@ const noteOf = new Map(
   /* ── booking panel ────────────────────────────────────── */
   .callbox {
     background: #ffffff;
-    border: 1px solid var(--line);
+    border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: calc(var(--r) + 4px);
-    box-shadow: var(--shadow);
+    box-shadow: var(--glow-soft);
     overflow: hidden;
   }
 
@@ -629,7 +663,7 @@ const noteOf = new Map(
 
   .callbox__steps .is-pink { background: var(--grad-1); }
   .callbox__steps .is-purple { background: var(--grad-2); }
-  .callbox__steps .is-blue { background: linear-gradient(100deg, #0066ff, #0077c8); }
+  .callbox__steps .is-blue { background: linear-gradient(100deg, #0066d6, #0077c8); }
 
   .callbox__steps b {
     display: block;
@@ -788,7 +822,7 @@ const noteOf = new Map(
   .area:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow);
-    border-color: rgba(123, 47, 247, 0.35);
+    border-color: rgba(99, 91, 255, 0.35);
   }
 
   .area .chip,
@@ -1282,7 +1316,7 @@ const noteOf = new Map(
   }
 
   .faq details[open] {
-    border-color: rgba(123, 47, 247, 0.35);
+    border-color: rgba(99, 91, 255, 0.35);
     box-shadow: var(--shadow);
   }
 
