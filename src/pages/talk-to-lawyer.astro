@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import AuroraHero from '../components/AuroraHero.astro';
 import { site } from '../data/site';
 import { languages } from '../data/services';
 import { lawyers, matters, sample } from '../data/lawyers';
@@ -77,23 +78,25 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
 
   <div class="pg" id="top">
     <!-- ══ hero ════════════════════════════════════════════ -->
-    <section class="hero" data-mesh>
-      <div class="shell hero__in">
-        <p class="kick" data-reveal="up" data-t="tl.kick">Talk to a Lawyer · phone, video or chat</p>
-        <h1 class="hero__h1 lines">
-          <span class="line" style="--d:100ms"><span data-t="tl.l0">Tell us what happened.</span></span>
-          <span class="line" style="--d:210ms"><span data-t="tl.l1">We find your lawyer.</span></span>
-        </h1>
-        <p class="hero__lede" data-reveal="up" style="--d:420ms" data-mesh-end data-t="tl.lede">
-          A few quick questions, then choose a free call — we match the lawyer — or a paid
-          consultation with the lawyer you pick, at ₹50 for up to 30 minutes.
-        </p>
-        <div class="hero__act" data-reveal="up" style="--d:500ms">
-          <a class="cta cta--grad" href="#ask"><Icon name="chat" size={15} /> <span data-t="tl.start">Start the questions</span></a>
-          <a class="cta cta--line" href="#lawyers"><Icon name="users" size={15} /> <span data-t="tl.browse">Browse lawyers</span></a>
-        </div>
+    <AuroraHero
+      pill={false}
+      lines={[
+        { text: 'Tell us what happened.', key: 'tl.l0' },
+        { text: 'We find your lawyer.', key: 'tl.l1' },
+      ]}
+      lede="A few quick questions, then choose a free call — we match the lawyer — or a paid consultation with the lawyer you pick, at ₹50 for up to 30 minutes."
+      ledeKey="tl.lede"
+    >
+      <div class="ahero__act" data-reveal="up" style="--d:500ms">
+        <a class="cta cta--grad" href="#ask"><Icon name="chat" size={15} /> <span data-t="tl.start">Start the questions</span></a>
+        <a class="cta cta--line" href="#lawyers"><Icon name="users" size={15} /> <span data-t="tl.browse">Browse lawyers</span></a>
       </div>
-    </section>
+      <ul class="ahero__chips" data-reveal="up" style="--d:580ms" aria-label="Ways to talk">
+        <li class="ahero__chip"><Icon name="phone-call" size={15} /> <span data-t="tl.h.call">Phone call</span></li>
+        <li class="ahero__chip"><Icon name="video" size={15} /> <span data-t="tl.h.video">Video call</span></li>
+        <li class="ahero__chip"><Icon name="chat" size={15} /> <span data-t="tl.h.chat">Chat</span></li>
+      </ul>
+    </AuroraHero>
 
     <!-- ══ questionnaire ═══════════════════════════════════ -->
     <section class="sec ask" id="ask" aria-labelledby="ask-h">
@@ -336,19 +339,6 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
 </BaseLayout>
 
 <script>
-  // ── mesh: end it just above the lede, so the copy stays on white
-  const hero = document.querySelector<HTMLElement>('[data-mesh]');
-  const lede = document.querySelector<HTMLElement>('[data-mesh-end]');
-  if (hero && lede) {
-    const h1 = hero.querySelector<HTMLElement>('.hero__h1')!;
-      const fit = () => {
-        hero.style.setProperty('--mesh-h', `${lede.offsetTop - 12}px`);
-        hero.style.setProperty('--mesh-r', `${h1.offsetTop + h1.offsetHeight + 4}px`);
-      };
-    fit();
-    new ResizeObserver(fit).observe(hero);
-  }
-
   // ── the questionnaire. Without JS every question shows at once and the
   //    contact links still work; with it, each answer reveals the next.
   const bot = document.querySelector<HTMLElement>('[data-bot]');
@@ -477,71 +467,6 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
 </script>
 
 <style>
-  /* ── hero: the slanted mesh, as on the homepage ─────────── */
-  .hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
-
-  .hero::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 auto;
-    height: var(--mesh-h, 18rem);
-    background: var(--mesh);
-    background-size: 140% 140%;
-    /* the slant's high end stays below the headline: the colour-burned
-       text would vanish on white */
-    clip-path: polygon(0 0, 100% 0, 100% var(--mesh-r, 70%), 0 100%);
-    animation: mesh-drift 18s ease-in-out infinite alternate;
-  }
-
-  @keyframes mesh-drift {
-    from { background-position: 0% 0%; }
-    to { background-position: 100% 100%; }
-  }
-
-  .hero__in {
-    padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(1.5rem, 1rem + 2vw, 2.5rem);
-  }
-
-  .hero .kick {
-    color: var(--ink);
-  }
-
-  .hero__h1 {
-    margin-top: 1rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 1.3rem + 4vw, 4.4rem);
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    color: #3a3a3a;
-    mix-blend-mode: color-burn;
-  }
-
-  .hero__h1 .line {
-    padding-bottom: 0.14em;
-    margin-bottom: -0.14em;
-  }
-
-  .hero__lede {
-    margin-top: clamp(2.2rem, 1.6rem + 2.4vw, 3.6rem);
-    max-width: 54ch;
-    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
-    line-height: 1.7;
-    color: var(--ink-2);
-  }
-
-  .hero__act {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    margin-top: 1.6rem;
-  }
-
   /* ── shared bits ───────────────────────────────────────── */
   .centre {
     max-width: 46rem;
@@ -1313,7 +1238,6 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
   }
 
   @media (max-width: 559.9px) {
-    .hero__act .cta,
     .res__acts .cta,
     .pay .cta {
       width: 100%;
@@ -1322,10 +1246,6 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero::before {
-      animation: none;
-    }
-
     .q {
       animation: none;
     }

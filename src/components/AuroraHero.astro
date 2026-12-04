@@ -1,0 +1,335 @@
+---
+/**
+ * The site's hero: centred copy over a React Bits aurora, with the
+ * "First 15 minutes FREE" pill on top. Every page uses it, so the look is
+ * defined once.
+ *
+ * Slots:
+ *   top     - above the pill (breadcrumbs, an icon chip)
+ *   sub     - straight under the headline (the matter rotator)
+ *   default - after the lede: buttons, trust row, chips, a card...
+ *
+ * Slotted markup is styled by the page that writes it, so the shared pieces
+ * are global classes here: .ahero__act, .ahero__trust, .ahero__tick,
+ * .ahero__chips (a row) and .ahero__chip (one glass chip: an li or an a).
+ */
+import { HeroAurora, OfferPill } from './rb/HeroIslands';
+import { url } from '../lib/url';
+
+interface Line {
+  text: string;
+  /** i18n key; leave out for copy that has no translation */
+  key?: string;
+}
+
+interface Props {
+  lines: Line[];
+  lede: string;
+  ledeKey?: string;
+  /** lg on the homepage, md on inner pages */
+  size?: 'lg' | 'md';
+  /** hide the offer pill (e.g. on the page the pill links to) */
+  pill?: boolean;
+}
+
+const { lines, lede, ledeKey, size = 'md', pill = true } = Astro.props;
+---
+
+<section class:list={['ahero', `ahero--${size}`]}>
+  <!-- React Bits Aurora: decoration only, rendered in the browser -->
+  <div class="ahero__fx" aria-hidden="true"><HeroAurora client:only="react" /></div>
+
+  <div class="shell ahero__in">
+    <slot name="top" />
+
+    {pill && <div class="ahero__pill" data-reveal="up"><OfferPill client:load href={url('/talk-to-lawyer/')} /></div>}
+
+    <h1 class="ahero__title lines">
+      {
+        lines.map((line, i) => (
+          <span class="line" style={`--d:${120 + i * 110}ms`}>
+            <span class:list={{ ahero__grad: i === lines.length - 1 && lines.length > 1 }} data-t={line.key}>
+              {line.text}
+            </span>
+          </span>
+        ))
+      }
+    </h1>
+
+    <slot name="sub" />
+
+    <p class="ahero__lede" data-reveal="up" style="--d:440ms" data-t={ledeKey}>{lede}</p>
+
+    <slot />
+  </div>
+</section>
+
+<style>
+  .ahero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  /* the aurora fades out before the copy ends */
+  .ahero__fx {
+    position: absolute;
+    z-index: -2;
+    inset: 0 0 auto;
+    height: 78%;
+    -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* the same colours, still, where WebGL is software-only */
+  .ahero :global(.aurora-still) {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(45% 70% at 12% 10%, rgba(99, 91, 255, 0.55), transparent 70%),
+      radial-gradient(40% 65% at 50% 0%, rgba(169, 96, 238, 0.5), transparent 70%),
+      radial-gradient(40% 70% at 90% 15%, rgba(0, 212, 255, 0.5), transparent 70%);
+  }
+
+  /* a faint engineering grid, strongest at the centre */
+  .ahero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(10, 37, 64, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(10, 37, 64, 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(60% 55% at 50% 40%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(60% 55% at 50% 40%, #000 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .ahero__in {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding-block: clamp(3.5rem, 2.4rem + 5vw, 7rem) clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+
+  .ahero--md .ahero__in {
+    padding-block: clamp(2.5rem, 1.8rem + 3.6vw, 5rem) clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
+  }
+
+  /* --- the offer pill (React island; its classes are global) --- */
+  .ahero :global(.offer) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.32rem 0.95rem 0.32rem 0.32rem;
+    border: 1px solid rgba(99, 91, 255, 0.25);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px -18px rgba(50, 50, 93, 0.45);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+
+  .ahero :global(.offer:hover) {
+    transform: translateY(-2px);
+    box-shadow: var(--glow);
+  }
+
+  .ahero :global(.offer__tag) {
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .ahero :global(.offer__arrow) {
+    color: var(--purple);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .ahero :global(.offer:hover .offer__arrow) {
+    transform: translateX(3px);
+  }
+
+  .ahero__pill {
+    margin-bottom: 1.5rem;
+  }
+
+  .ahero__title {
+    font-family: var(--font-display);
+    font-size: clamp(2.7rem, 1.2rem + 5.4vw, 5.6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--ink);
+  }
+
+  .ahero--md .ahero__title {
+    max-width: 22ch;
+    font-size: clamp(2.3rem, 1.2rem + 4vw, 4.4rem);
+    line-height: 1.04;
+  }
+
+  .ahero__title .line {
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+
+  .ahero__grad {
+    background: var(--grad-1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--purple);
+  }
+
+  .ahero__lede {
+    max-width: 58ch;
+    margin-top: 1.4rem;
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  /* --- "Ask about [matter]" (React island) --- */
+  .ahero :global(.ask-about) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    margin-top: 1.3rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.65rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink-2);
+  }
+
+  .ahero :global(.ask-about__pill) {
+    border-radius: 0.5em;
+    color: #ffffff;
+    box-shadow: 0 12px 28px -12px rgba(99, 91, 255, 0.7);
+  }
+
+  /* --- shared pieces for slotted content --- */
+  .ahero :global(.ahero__act) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+
+  .ahero :global(.ahero__trust) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem 0;
+    margin-top: 1.4rem;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+  }
+
+  .ahero :global(.ahero__trust li) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+
+  .ahero :global(.ahero__trust li:not(:last-child)::after) {
+    content: '·';
+    margin-inline: 0.5rem;
+    font-weight: 700;
+  }
+
+  .ahero :global(.ahero__trust b) {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .ahero :global(.ahero__tick) {
+    display: grid;
+    place-items: center;
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--grad-4);
+    color: #ffffff;
+  }
+
+  /* glass chips: ways to talk, or jump links */
+  .ahero :global(.ahero__chips) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem;
+    margin-top: 2.2rem;
+  }
+
+  .ahero :global(.ahero__chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.8);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .ahero :global(.ahero__chips svg) {
+    color: var(--purple);
+  }
+
+  .ahero :global(a.ahero__chip) {
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+
+  .ahero :global(a.ahero__chip:hover) {
+    border-color: var(--purple);
+    color: var(--purple);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 559.9px) {
+    .ahero :global(.ahero__act .cta) {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* no dots on a phone, so items sharing a row need a real gap */
+    .ahero :global(.ahero__trust) {
+      gap: 0.4rem 1rem;
+    }
+
+    .ahero :global(.ahero__trust li:not(:last-child)::after) {
+      content: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    /* two sentences, two lines on the homepage: no wrapping inside one */
+    .ahero--lg .ahero__title .line > span {
+      white-space: nowrap;
+    }
+  }
+</style>

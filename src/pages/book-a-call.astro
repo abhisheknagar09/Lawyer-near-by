@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import FinalCta from '../components/FinalCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import AuroraHero from '../components/AuroraHero.astro';
 import { faqs, site, testimonials } from '../data/site';
 import { languages, menus } from '../data/services';
 import { url } from '../lib/url';
@@ -82,87 +83,81 @@ const mailBase = `mailto:${site.email}`;
 
   <div class="pg" id="top">
     <!-- ══ hero + composer ═════════════════════════════════ -->
-    <section class="hero">
-      <div class="shell hero__in">
-        <div class="hero__copy">
-          <p class="kick" data-reveal="up" data-t="bk.kick">Consultation call · ₹50 for 30 minutes</p>
-          <h1 class="hero__h1 lines">
-            <span class="line" style="--d:100ms"><span data-t="bk.l0">Talk to a verified</span></span>
-            <span class="line" style="--d:210ms"><span data-t="bk.l1">advocate, by call.</span></span>
-          </h1>
-          <p class="hero__lede" data-reveal="up" style="--d:420ms" data-t="bk.hl">
-            Pick what the call is about and when suits you. Then call us, or send the request on
-            WhatsApp or email and we confirm your advocate. Audio, video, or in person where
-            available — same half hour, same ₹50.
-          </p>
+    <AuroraHero
+      lines={[
+        { text: 'Talk to a verified', key: 'bk.l0' },
+        { text: 'advocate, by call.', key: 'bk.l1' },
+      ]}
+      lede="Pick what the call is about and when suits you. Then call us, or send the request on WhatsApp or email and we confirm your advocate. Audio, video, or in person where available — same half hour, same ₹50."
+      ledeKey="bk.hl"
+    >
+      <ul class="ahero__trust" data-reveal="up" style="--d:520ms">
+        <li><span class="ahero__tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="f.3">Bar Council verified</span></li>
+        <li><span class="ahero__tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="cb.lock">Privileged and confidential</span></li>
+        <li><span class="ahero__tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="bk.noob">No obligation to continue</span></li>
+      </ul>
 
-          <ul class="hero__trust" data-reveal="up" style="--d:520ms">
-            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="f.3">Bar Council verified</span></li>
-            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="cb.lock">Privileged and confidential</span></li>
-            <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="bk.noob">No obligation to continue</span></li>
-          </ul>
+      <!-- the composer: choices fill the three contact links, nothing is sent -->
+      <div class="composer">
+    <aside class="book" aria-labelledby="book-h" data-reveal="up" style="--d:300ms" data-book>
+      <div class="book__top">
+        <span class="book__ring" aria-hidden="true"><Icon name="phone-call" size={19} /></span>
+        <div>
+          <p class="book__kind" id="book-h" data-t="bk.title">Book your call</p>
+          <p class="book__sub" data-t="bk.sub">Two choices, then one tap</p>
+        </div>
+        <span class="book__len"><Icon name="clock" size={13} /> <span data-t="bk.len">30 min · ₹50</span></span>
+      </div>
+
+      <div class="book__body">
+        <p class="book__q"><b>1</b> <span data-t="bk.q1">What is it about?</span></p>
+        <div class="chips" role="group" aria-label="Matter">
+          {
+            matters.map((m, i) => (
+              <button class:list={['chipbtn', { 'is-on': i === 0 }]} type="button" data-matter={m.label} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <Icon name={m.icon as any} size={13} />
+                <span data-t={`bk.m${i}`}>{m.label}</span>
+              </button>
+            ))
+          }
         </div>
 
-        <!-- the composer: choices fill the three contact links, nothing is sent -->
-        <aside class="book" aria-labelledby="book-h" data-reveal="up" style="--d:300ms" data-book>
-          <div class="book__top">
-            <span class="book__ring" aria-hidden="true"><Icon name="phone-call" size={19} /></span>
-            <div>
-              <p class="book__kind" id="book-h" data-t="bk.title">Book your call</p>
-              <p class="book__sub" data-t="bk.sub">Two choices, then one tap</p>
-            </div>
-            <span class="book__len"><Icon name="clock" size={13} /> <span data-t="bk.len">30 min · ₹50</span></span>
-          </div>
+        <p class="book__q"><b>2</b> <span data-t="bk.q2">When suits you?</span></p>
+        <div class="chips" role="group" aria-label="Preferred time">
+          {
+            times.map((t, i) => (
+              <button class:list={['chipbtn', { 'is-on': i === 0 }]} type="button" data-time={t} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span data-t={`bk.t${i}`}>{t}</span>
+              </button>
+            ))
+          }
+        </div>
 
-          <div class="book__body">
-            <p class="book__q"><b>1</b> <span data-t="bk.q1">What is it about?</span></p>
-            <div class="chips" role="group" aria-label="Matter">
-              {
-                matters.map((m, i) => (
-                  <button class:list={['chipbtn', { 'is-on': i === 0 }]} type="button" data-matter={m.label} aria-pressed={i === 0 ? 'true' : 'false'}>
-                    <Icon name={m.icon as any} size={13} />
-                    <span data-t={`bk.m${i}`}>{m.label}</span>
-                  </button>
-                ))
-              }
-            </div>
-
-            <p class="book__q"><b>2</b> <span data-t="bk.q2">When suits you?</span></p>
-            <div class="chips" role="group" aria-label="Preferred time">
-              {
-                times.map((t, i) => (
-                  <button class:list={['chipbtn', { 'is-on': i === 0 }]} type="button" data-time={t} aria-pressed={i === 0 ? 'true' : 'false'}>
-                    <span data-t={`bk.t${i}`}>{t}</span>
-                  </button>
-                ))
-              }
-            </div>
-
-            <p class="book__q"><b>3</b> <span data-t="bk.q3">Book it</span></p>
-            <div class="book__acts">
-              <a class="cta cta--grad" href={telHref} data-call>
-                <Icon name="phone" size={15} />
-                <span data-t="bk.callnow">Call now</span>
-              </a>
-              <a class="cta cta--line" href={waBase} rel="noopener" data-wa>
-                <Icon name="whatsapp" size={15} />
-                <span>WhatsApp</span>
-              </a>
-              <a class="cta cta--line" href={mailBase} data-mail>
-                <Icon name="mail" size={15} />
-                <span data-t="bk.email">Email</span>
-              </a>
-            </div>
-            <p class="book__preview" aria-live="polite" data-preview></p>
-          </div>
-
-          <p class="book__foot">
-            <Icon name="shield" size={12} />
-            <span data-t="bk.foot">Nothing is sent until you tap. No account, no payment on this page.</span>
-          </p>
-        </aside>
+        <p class="book__q"><b>3</b> <span data-t="bk.q3">Book it</span></p>
+        <div class="book__acts">
+          <a class="cta cta--grad" href={telHref} data-call>
+            <Icon name="phone" size={15} />
+            <span data-t="bk.callnow">Call now</span>
+          </a>
+          <a class="cta cta--line" href={waBase} rel="noopener" data-wa>
+            <Icon name="whatsapp" size={15} />
+            <span>WhatsApp</span>
+          </a>
+          <a class="cta cta--line" href={mailBase} data-mail>
+            <Icon name="mail" size={15} />
+            <span data-t="bk.email">Email</span>
+          </a>
+        </div>
+        <p class="book__preview" aria-live="polite" data-preview></p>
       </div>
-    </section>
+
+      <p class="book__foot">
+        <Icon name="shield" size={12} />
+        <span data-t="bk.foot">Nothing is sent until you tap. No account, no payment on this page.</span>
+      </p>
+    </aside>
+      </div>
+    </AuroraHero>
 
     <!-- ══ trust strip ═════════════════════════════════════ -->
     <div class="strip">
@@ -297,19 +292,6 @@ const mailBase = `mailto:${site.email}`;
 </BaseLayout>
 
 <script>
-  // the mesh ends just above the lede, its slant just below the headline
-  const hero = document.querySelector<HTMLElement>('.hero');
-  const lede = hero?.querySelector<HTMLElement>('.hero__lede');
-  const h1 = hero?.querySelector<HTMLElement>('.hero__h1');
-  if (hero && lede && h1) {
-    const fit = () => {
-      hero.style.setProperty('--mesh-h', `${lede.offsetTop - 12}px`);
-      hero.style.setProperty('--mesh-r', `${h1.offsetTop + h1.offsetHeight + 4}px`);
-    };
-    fit();
-    new ResizeObserver(fit).observe(hero);
-  }
-
   // The composer: the chosen matter and time are written into the three
   // links. Nothing leaves the page until the visitor taps one of them.
   const root = document.querySelector<HTMLElement>('[data-book]');
@@ -349,98 +331,11 @@ const mailBase = `mailto:${site.email}`;
 </script>
 
 <style>
-  /* ── hero ───────────────────────────────────────────────── */
-  .hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
-
-  /* the slanted mesh, as on the homepage; its high end stays below the
-     colour-burned headline, which would vanish on white */
-  .hero::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 auto;
-    height: var(--mesh-h, 20rem);
-    background: var(--mesh);
-    background-size: 140% 140%;
-    clip-path: polygon(0 0, 100% 0, 100% var(--mesh-r, 70%), 0 100%);
-    animation: mesh-drift 18s ease-in-out infinite alternate;
-  }
-
-  @keyframes mesh-drift {
-    from { background-position: 0% 0%; }
-    to { background-position: 100% 100%; }
-  }
-
-  .hero .kick {
-    color: var(--ink);
-  }
-
-  .hero__in {
-    display: grid;
-    gap: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
-    align-items: center;
-    padding-block: clamp(2.25rem, 1.5rem + 3vw, 4rem);
-  }
-
-  .hero__h1 {
-    margin-top: 1rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 1.3rem + 3.6vw, 4rem);
-    font-weight: 800;
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    color: #3a3a3a;
-    mix-blend-mode: color-burn;
-  }
-
-  .hero__h1 .line {
-    padding-bottom: 0.14em;
-    margin-bottom: -0.14em;
-  }
-
-  .hero__lede {
-    margin-top: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem);
-    max-width: 46ch;
-    line-height: 1.7;
-    color: var(--ink-2);
-  }
-
-  .hero__trust {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0;
-    margin-top: 1.3rem;
-    font-size: 0.8125rem;
-    color: var(--ink-2);
-  }
-
-  .hero__trust li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    white-space: nowrap;
-  }
-
-  .hero__trust li:not(:last-child)::after {
-    content: '·';
-    margin-inline: 0.5rem;
-    font-weight: 700;
-  }
-
-  .hero__trust .tick {
-    display: grid;
-    place-items: center;
-    width: 1.05rem;
-    height: 1.05rem;
-    flex: none;
-    border-radius: 50%;
-    background: var(--grad-4);
-    color: #ffffff;
+  /* ── composer, under the hero copy ──────────────────────── */
+  .composer {
+    width: min(100%, 40rem);
+    margin-top: 2.5rem;
+    text-align: left;
   }
 
   /* ── composer card ──────────────────────────────────────── */
@@ -875,15 +770,6 @@ const mailBase = `mailto:${site.email}`;
 
   /* ── breakpoints ────────────────────────────────────────── */
   @media (max-width: 559.9px) {
-    /* no dots on a phone, so items sharing a row need a real gap */
-    .hero__trust {
-      gap: 0.4rem 1rem;
-    }
-
-    .hero__trust li:not(:last-child)::after {
-      content: none;
-    }
-
     .book__acts .cta {
       flex: 1 1 100%;
       justify-content: center;
@@ -899,28 +785,6 @@ const mailBase = `mailto:${site.email}`;
 
     .gets {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 900px) {
-    .hero__in {
-      grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
-    }
-
-    .hero__h1 .line > span {
-      white-space: nowrap;
-    }
-  }
-
-  /* a small laptop: the composer has plenty of content to give up width,
-     the trust row does not - so the copy column grows and the row shrinks */
-  @media (min-width: 900px) and (max-width: 1199.9px) {
-    .hero__in {
-      grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
-    }
-
-    .hero__trust {
-      font-size: 0.78rem;
     }
   }
 

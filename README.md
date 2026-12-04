@@ -92,9 +92,9 @@ each hero page sets `--mesh-h` (the mesh ends just above the lede) and
 resize and on language switch. The lede, buttons and trust row always sit on
 white. Pages with the mesh: home, Talk to Lawyer, Book a call.
 
-## Homepage hero (React Bits)
+## Hero (React Bits, every page)
 
-The hero is centred over three islands built from [React Bits](https://reactbits.dev)
+Every page opens with `src/components/AuroraHero.astro` (props: `lines`, `lede`, `size`, `pill`; slots: `top`, `sub`, default), centred over three islands built from [React Bits](https://reactbits.dev)
 components, copied into `src/components/rb/` (TS + CSS variants):
 
 - **Aurora** - the moving background (`client:only`). It first checks that

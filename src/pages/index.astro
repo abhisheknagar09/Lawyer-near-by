@@ -8,7 +8,8 @@ import { callUses, slugify, menus } from '../data/services';
 import FinalCta from '../components/FinalCta.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/ui.css';
-import { HeroAurora, MatterRotator, OfferPill } from '../components/rb/HeroIslands';
+import { MatterRotator } from '../components/rb/HeroIslands';
+import AuroraHero from '../components/AuroraHero.astro';
 
 /**
  * Every piece of visible copy carries a data-t key; src/data/i18n.ts holds
@@ -48,55 +49,37 @@ const noteOf = new Map(
 
   <div class="pg" id="top">
     <!-- ══ hero ════════════════════════════════════════════ -->
-    <section class="hero">
-      <!-- React Bits Aurora: decoration only, rendered in the browser -->
-      <div class="hero__fx" aria-hidden="true"><HeroAurora client:only="react" /></div>
+    <AuroraHero
+      size="lg"
+      lines={headline.map((text, i) => ({ text, key: `h.l${i}` }))}
+      lede="Call a practising advocate directly, or schedule the call for a time that suits you. Get a document checked, a property or RERA matter untangled, or a notice answered — in the language you think in."
+      ledeKey="h.lede"
+    >
+      <div slot="sub" data-reveal="up" style="--d:360ms"><MatterRotator client:load /></div>
 
-      <div class="shell hero__in">
-        <div data-reveal="up"><OfferPill client:load href={url('/talk-to-lawyer/')} /></div>
-
-        <h1 class="hero__title lines">
-          {
-            headline.map((line, i) => (
-              <span class="line" style={`--d:${120 + i * 110}ms`}>
-                <span class:list={{ hero__grad: i === headline.length - 1 }} data-t={`h.l${i}`}>{line}</span>
-              </span>
-            ))
-          }
-        </h1>
-
-        <div class="hero__rot" data-reveal="up" style="--d:360ms"><MatterRotator client:load /></div>
-
-        <p class="hero__lede" data-reveal="up" style="--d:440ms" data-t="h.lede">
-          Call a practising advocate directly, or schedule the call for a time that suits you.
-          Get a document checked, a property or RERA matter untangled, or a notice answered —
-          in the language you think in.
-        </p>
-
-        <div class="hero__act" data-reveal="up" style="--d:520ms">
-          <a class="cta cta--grad" href={url('/talk-to-lawyer/')}>
-            <Icon name="chat" size={15} />
-            <span data-t="nav.talk">Talk to Lawyer</span>
-          </a>
-          <a class="cta cta--line" href={url('/book-a-call/')}>
-            <Icon name="phone-call" size={15} />
-            <span data-t="hd.book">Book a call</span>
-          </a>
-        </div>
-
-        <ul class="hero__trust" data-reveal="up" style="--d:600ms">
-          <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="f.3">Bar Council verified</span></li>
-          <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span><b>2,400+</b> <span data-t="f.2">matters handled</span></span></li>
-          <li><span class="tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="cb.lock">Privileged and confidential</span></li>
-        </ul>
-
-        <ul class="hero__ways" data-reveal="up" style="--d:680ms" aria-label="Ways to talk">
-          <li><Icon name="phone-call" size={15} /> <span data-t="tl.h.call">Phone call</span></li>
-          <li><Icon name="video" size={15} /> <span data-t="tl.h.video">Video call</span></li>
-          <li><Icon name="chat" size={15} /> <span data-t="tl.h.chat">Chat</span></li>
-        </ul>
+      <div class="ahero__act" data-reveal="up" style="--d:520ms">
+        <a class="cta cta--grad" href={url('/talk-to-lawyer/')}>
+          <Icon name="chat" size={15} />
+          <span data-t="nav.talk">Talk to Lawyer</span>
+        </a>
+        <a class="cta cta--line" href={url('/book-a-call/')}>
+          <Icon name="phone-call" size={15} />
+          <span data-t="hd.book">Book a call</span>
+        </a>
       </div>
-    </section>
+
+      <ul class="ahero__trust" data-reveal="up" style="--d:600ms">
+        <li><span class="ahero__tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="f.3">Bar Council verified</span></li>
+        <li><span class="ahero__tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span><b>2,400+</b> <span data-t="f.2">matters handled</span></span></li>
+        <li><span class="ahero__tick" aria-hidden="true"><Icon name="check" size={11} stroke={2.4} /></span><span data-t="cb.lock">Privileged and confidential</span></li>
+      </ul>
+
+      <ul class="ahero__chips" data-reveal="up" style="--d:680ms" aria-label="Ways to talk">
+        <li class="ahero__chip"><Icon name="phone-call" size={15} /> <span data-t="tl.h.call">Phone call</span></li>
+        <li class="ahero__chip"><Icon name="video" size={15} /> <span data-t="tl.h.video">Video call</span></li>
+        <li class="ahero__chip"><Icon name="chat" size={15} /> <span data-t="tl.h.chat">Chat</span></li>
+      </ul>
+    </AuroraHero>
 
     <!-- ══ trust figures ═══════════════════════════════════ -->
     <div class="figures">
@@ -383,231 +366,6 @@ const noteOf = new Map(
 </BaseLayout>
 
 <style>
-  /* ── hero: centred, over a React Bits aurora ───────────── */
-  .hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background: #ffffff;
-  }
-
-  /* the aurora fades out before the copy ends */
-  .hero__fx {
-    position: absolute;
-    z-index: -2;
-    inset: 0 0 auto;
-    height: 78%;
-    -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
-    pointer-events: none;
-  }
-
-  /* the same colours, still, where WebGL is software-only */
-  .hero :global(.aurora-still) {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(45% 70% at 12% 10%, rgba(99, 91, 255, 0.55), transparent 70%),
-      radial-gradient(40% 65% at 50% 0%, rgba(169, 96, 238, 0.5), transparent 70%),
-      radial-gradient(40% 70% at 90% 15%, rgba(0, 212, 255, 0.5), transparent 70%);
-  }
-
-  /* a faint engineering grid, strongest at the centre */
-  .hero::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(10, 37, 64, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(10, 37, 64, 0.05) 1px, transparent 1px);
-    background-size: 48px 48px;
-    -webkit-mask-image: radial-gradient(60% 55% at 50% 40%, #000 0%, transparent 100%);
-    mask-image: radial-gradient(60% 55% at 50% 40%, #000 0%, transparent 100%);
-    pointer-events: none;
-  }
-
-  .hero__in {
-    display: grid;
-    justify-items: center;
-    text-align: center;
-    padding-block: clamp(3.5rem, 2.4rem + 5vw, 7rem) clamp(3rem, 2rem + 4vw, 5.5rem);
-  }
-
-  /* --- the offer pill (React island; classes are global) --- */
-  .hero :global(.offer) {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.32rem 0.95rem 0.32rem 0.32rem;
-    border: 1px solid rgba(99, 91, 255, 0.25);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.72);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 10px 30px -18px rgba(50, 50, 93, 0.45);
-    font-family: var(--font-display);
-    font-size: 0.9rem;
-    font-weight: 700;
-    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-  }
-
-  .hero :global(.offer:hover) {
-    transform: translateY(-2px);
-    box-shadow: var(--glow);
-  }
-
-  .hero :global(.offer__tag) {
-    padding: 0.22rem 0.65rem;
-    border-radius: 999px;
-    background: var(--ink);
-    color: #ffffff;
-    font-size: 0.68rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .hero :global(.offer__arrow) {
-    color: var(--purple);
-    transition: transform 0.25s var(--ease);
-  }
-
-  .hero :global(.offer:hover .offer__arrow) {
-    transform: translateX(3px);
-  }
-
-  .hero__title {
-    margin-top: 1.5rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.7rem, 1.2rem + 5.4vw, 5.6rem);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.05em;
-    color: var(--ink);
-  }
-
-  .hero__title .line {
-    padding-bottom: 0.14em;
-    margin-bottom: -0.14em;
-  }
-
-  .hero__grad {
-    background: var(--grad-1);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: var(--purple);
-  }
-
-  /* --- "Ask about [matter]" (React island) --- */
-  .hero__rot {
-    margin-top: 1.3rem;
-  }
-
-  .hero :global(.ask-about) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.65rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ink-2);
-  }
-
-  .hero :global(.ask-about__pill) {
-    border-radius: 0.5em;
-    color: #ffffff;
-    box-shadow: 0 12px 28px -12px rgba(99, 91, 255, 0.7);
-  }
-
-  .hero__lede {
-    max-width: 56ch;
-    margin-top: 1.4rem;
-    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
-    line-height: 1.7;
-    color: var(--ink-2);
-  }
-
-  .hero__act {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.8rem;
-    margin-top: 2rem;
-  }
-
-  .hero__trust {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem 0;
-    margin-top: 1.4rem;
-    font-size: 0.8125rem;
-    color: var(--ink-2);
-  }
-
-  .hero__trust li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    white-space: nowrap;
-  }
-
-  .hero__trust li:not(:last-child)::after {
-    content: '·';
-    margin-inline: 0.5rem;
-    font-weight: 700;
-  }
-
-  .hero__trust b {
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .hero__trust .tick {
-    display: grid;
-    place-items: center;
-    width: 1.05rem;
-    height: 1.05rem;
-    flex: none;
-    border-radius: 50%;
-    background: var(--grad-4);
-    color: #ffffff;
-  }
-
-  /* --- phone / video / chat, as glass chips --- */
-  .hero__ways {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.55rem;
-    margin-top: 2.2rem;
-  }
-
-  .hero__ways li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.55rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.8);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    font-family: var(--font-display);
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .hero__ways :global(svg) {
-    color: var(--purple);
-  }
-
   /* ── trust figures ────────────────────────────────────── */
   .figures {
     background: var(--lav);
@@ -1241,20 +999,6 @@ const noteOf = new Map(
 
   /* ── breakpoints ──────────────────────────────────────── */
   @media (max-width: 559.9px) {
-    .hero__act .cta {
-      width: 100%;
-      justify-content: center;
-    }
-
-    /* no dots on a phone, so items sharing a row need a real gap */
-    .hero__trust {
-      gap: 0.4rem 1rem;
-    }
-
-    .hero__trust li:not(:last-child)::after {
-      content: none;
-    }
-
     .close__acts .cta {
       width: 100%;
       justify-content: center;
@@ -1294,20 +1038,6 @@ const noteOf = new Map(
 
     .matters {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 900px) {
-    /* two sentences, two lines: no wrapping inside a sentence on desktop */
-    .hero__title .line > span {
-      white-space: nowrap;
-    }
-  }
-
-  /* a small laptop: the trust row still fits one line, with room to spare */
-  @media (min-width: 900px) and (max-width: 1199.9px) {
-    .hero__trust {
-      font-size: 0.78rem;
     }
   }
 
