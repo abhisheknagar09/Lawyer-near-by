@@ -280,8 +280,9 @@ const Aurora = ({
   paused = false,
   dpr,
   className = '',
-  style
-}: AuroraProps) => {
+  style,
+  onFail
+}: AuroraProps & { onFail?: () => void }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
@@ -305,6 +306,8 @@ const Aurora = ({
     paused,
     dpr
   };
+  const onFailRef = useRef(onFail);
+  onFailRef.current = onFail;
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
@@ -318,10 +321,25 @@ const Aurora = ({
       depth: false,
       stencil: false
     });
-    if (!container || !canvas || !gl) return undefined;
+    const fail = () => onFailRef.current?.();
+    if (!container || !canvas || !gl) {
+      fail();
+      return undefined;
+    }
 
     const program = link(gl);
-    if (!program) return undefined;
+    if (!program) {
+      fail();
+      return undefined;
+    }
+
+    // the browser drops old WebGL contexts (too many tabs, GPU reset, sleep):
+    // the canvas would go blank, so hand over to the caller's fallback
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      fail();
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
     const u = program.uniforms;
 
     const buffer = gl.createBuffer();
@@ -496,6 +514,7 @@ const Aurora = ({
 
     return () => {
       cancelAnimationFrame(raf);
+      canvas.removeEventListener('webglcontextlost', onLost);
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();

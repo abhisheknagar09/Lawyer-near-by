@@ -17,7 +17,8 @@ import { useT } from './useLang';
 function hasFastGL(): boolean {
   try {
     const c = document.createElement('canvas');
-    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    // the aurora needs WebGL2; WebGL1 alone gets the still gradient
+    const gl = c.getContext('webgl2');
     if (!gl) return false;
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
@@ -31,12 +32,28 @@ function hasFastGL(): boolean {
 /** the background: a soft aurora in the site's blurple, violet and sky */
 export function HeroAurora() {
   const [gpu, setGpu] = useState<boolean | null>(null);
+  // bumped to remount the aurora after its WebGL context was lost
+  const [run, setRun] = useState(0);
   useEffect(() => setGpu(hasFastGL()), []);
 
-  if (gpu === null) return null;
+  // context lost: show the still gradient now, try the aurora again shortly
+  // (a few times at most, so a broken GPU doesn't loop)
+  const onFail = () => {
+    setGpu(false);
+    if (run < 3) setTimeout(() => {
+      if (hasFastGL()) {
+        setRun((n) => n + 1);
+        setGpu(true);
+      }
+    }, 3000);
+  };
+
+  if (gpu === null) return <div className="aurora-still" />;
   if (!gpu) return <div className="aurora-still" />;
   return (
     <Aurora
+      key={run}
+      onFail={onFail}
       colorStops={['#635bff', '#a960ee', '#00d4ff']}
       lightMode
       amplitude={1.1}
