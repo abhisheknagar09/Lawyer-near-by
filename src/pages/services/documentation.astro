@@ -1,0 +1,1031 @@
+---
+/**
+ * Documentation has its own page instead of the shared [slug] template: its
+ * two lists answer two different needs, so the page asks which one the
+ * visitor has and shows only that list.
+ *
+ * The choice is a pair of native radio buttons and the panels switch in CSS
+ * (:has), so it works without JavaScript; where :has is missing, both lists
+ * simply show. The script only opens the right list for links into it, such
+ * as the header menu's /services/documentation/#service-agreements.
+ *
+ * Copy is written for someone who has never used a lawyer: "make" and
+ * "check" rather than "draft" and "review", with everyday examples. The
+ * dc.* keys carry it into the other languages (src/data/i18n.ts).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import FinalCta from '../../components/FinalCta.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import AuroraHero from '../../components/AuroraHero.astro';
+import { menus } from '../../data/services';
+import { site } from '../../data/site';
+import { url } from '../../lib/url';
+import '../../styles/ui.css';
+
+const group = menus.find((m) => m.slug === 'documentation')!;
+const [drafting, review] = group.columns;
+const others = menus.filter((m) => m.slug !== group.slug);
+const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
+const waBase = `https://wa.me/${site.phone.replace(/[^\d]/g, '')}`;
+const wa = (text: string) => `${waBase}?text=${encodeURIComponent(text)}`;
+const mail = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+const anchor = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+interface Option {
+  need: 'draft' | 'review';
+  id: string;
+  icon: string;
+  tag: string;
+  title: string;
+  body: string;
+  eg: string;
+  count: string;
+  /**
+   * Real figures only. Left empty they show nothing; filled, they appear on
+   * the card, e.g. price: 'From ₹999', time: 'Ready in 2 working days'.
+   */
+  price?: string;
+  time?: string;
+}
+
+const options: Option[] = [
+  {
+    need: 'draft',
+    id: anchor(drafting.heading),
+    icon: 'file-text',
+    tag: 'Drafting',
+    title: 'Make a new document',
+    body: 'An advocate writes it for your situation and the deal you are making.',
+    eg: 'e.g. rent agreement, legal notice, partnership deed',
+    count: `${drafting.items.length} document types`,
+  },
+  {
+    need: 'review',
+    id: anchor(review.heading),
+    icon: 'file-check',
+    tag: 'Review',
+    title: 'Check a document you received',
+    body: 'Find out what it means for you before you sign or reply.',
+    eg: "e.g. job offer, builder's agreement, a notice you got",
+    count: `${review.items.length} things we check`,
+  },
+];
+
+/** the three depths named in the group's feature card; price and time as above */
+const depths: { title: string; body: string; price?: string; time?: string }[] = [
+  { title: 'Basic review', body: 'The clauses that carry real risk, flagged in plain language.' },
+  { title: 'Comprehensive review', body: 'Every clause read, with suggested wording where it should change.' },
+  { title: 'Review and consultation', body: 'The written review, then a call with the advocate to talk it through.' },
+];
+
+const faqs = [
+  {
+    q: 'Which do I need, making or checking?',
+    a: 'If someone has given you a document to sign or reply to, you need it checked. If the document does not exist yet, you need it made. Not sure? Call and describe the situation, and the advocate will tell you.',
+  },
+  {
+    q: 'What kind of file can I send?',
+    a: 'A PDF or Word file is best. Clear photos of every page also work, as long as nothing is cut off or blurred.',
+  },
+  {
+    q: 'Is my document kept confidential?',
+    a: 'Yes. What you share with an advocate is covered by advocate–client privilege, and nothing is disclosed outside your matter without your written instruction.',
+  },
+  {
+    q: 'Does a rent agreement need stamp paper or registration?',
+    a: 'It usually needs stamp duty, and a lease for more than a year must be registered, which is why many rent agreements run for 11 months. The rules differ from state to state, and the advocate tells you what applies to yours.',
+  },
+] as const;
+---
+
+<BaseLayout theme="light" title={`${group.label} — ${site.name}`} description={group.blurb}>
+  <SiteHeader />
+
+  <div class="pg">
+    <!-- ══ hero ════════════════════════════════════════════ -->
+    <AuroraHero
+      lines={[{ text: 'Need a document made, or one checked?', key: 'dc.h1' }]}
+      lede="An advocate writes the document you need, or reads one you have been given and tells you what it means for you, before you sign or reply."
+      ledeKey="dc.lede"
+    >
+      <Fragment slot="top">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href={url('/')} data-t="ft.home">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" data-t={group.labelKey}>{group.label}</span>
+        </nav>
+        <span class={`chip top__chip is-${group.tint}`} aria-hidden="true">
+          <Icon name={group.icon as any} size={22} />
+        </span>
+      </Fragment>
+
+      <div class="ahero__act stack-cta" data-reveal="up" style="--d:520ms">
+        <a class="cta cta--grad" href={url('/talk-to-lawyer/')}>
+          <Icon name="chat" size={15} />
+          <span data-t="nav.talk">Talk to Lawyer</span>
+        </a>
+        <a class="cta cta--line" href={telHref}>
+          <Icon name="phone" size={15} />
+          <span data-t="h.call">Call</span>&nbsp;{site.phone}
+        </a>
+      </div>
+
+      <ul class="ahero__trust" data-reveal="up" style="--d:600ms">
+        {
+          [
+            ['Bar Council verified advocates', 'dc.t0'],
+            ['Fully confidential', 'dc.t1'],
+            ['In your language', 'dc.t2'],
+          ].map(([text, key]) => (
+            <li>
+              <span class="ahero__tick" aria-hidden="true"><Icon name="check" size={10} stroke={3} /></span>
+              <span data-t={key}>{text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </AuroraHero>
+
+    <!-- ══ choose: make or check ═══════════════════════════ -->
+    <section class="sec docs">
+      <div class="shell">
+        <div class="docs__head" data-reveal="up">
+          <p class="kick" data-t={group.labelKey}>{group.label}</p>
+          <h2 class="h2" id="need-h" data-t="dc.need">What do you need?</h2>
+        </div>
+
+        <div class="opts" role="radiogroup" aria-labelledby="need-h" data-reveal="up" style="--d:80ms">
+          {
+            options.map((o, i) => (
+              <label class="opt">
+                <input
+                  class="opt__input sr-only"
+                  type="radio"
+                  name="doc-need"
+                  value={o.need}
+                  data-panel={o.id}
+                  checked={i === 0}
+                />
+                <span class={`chip opt__chip is-${group.tint}`} aria-hidden="true">
+                  <Icon name={o.icon} size={20} />
+                </span>
+                <span class="opt__body">
+                  <span class="opt__tag" data-t={i === 0 ? 'dc.tagD' : 'dc.tagR'}>{o.tag}</span>
+                  <span class="opt__title" data-t={i === 0 ? 'dc.makeT' : 'dc.checkT'}>{o.title}</span>
+                  <span class="opt__text" data-t={i === 0 ? 'dc.makeB' : 'dc.checkB'}>{o.body}</span>
+                  <span class="opt__eg" data-t={i === 0 ? 'dc.makeE' : 'dc.checkE'}>{o.eg}</span>
+                  {(o.price || o.time) && (
+                    <span class="opt__facts">
+                      {o.price && <b>{o.price}</b>}
+                      {o.time && <span>{o.time}</span>}
+                    </span>
+                  )}
+                  <span class="opt__count" data-t={i === 0 ? 'dc.makeN' : 'dc.checkN'}>{o.count}</span>
+                </span>
+                <span class="opt__tick" aria-hidden="true">
+                  <Icon name="check" size={14} stroke={2.4} />
+                </span>
+              </label>
+            ))
+          }
+        </div>
+
+        <!-- making -->
+        <div class="panel panel--draft" id={options[0].id} data-need="draft">
+          <div class="panel__head">
+            <h3 class="panel__title" data-t="dc.pDT">Documents we make</h3>
+            <p class="panel__aside">Not on the list? Describe what you need on a call.</p>
+          </div>
+
+          <ul class="rows">
+            {
+              drafting.items.map((item) => (
+                <li class="row" id={item.slug}>
+                  <Icon name="file-text" size={17} class="row__icon" />
+                  <div>
+                    <h4 class="row__title">{item.label}</h4>
+                    <p class="row__note">{item.note}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+
+          <div class="panel__cta">
+            <p>
+              <b>Need one of these made?</b> Tell us what it is for and an advocate writes it for your
+              facts.
+            </p>
+            <div class="panel__acts stack-cta">
+              <a class="cta cta--grad" href={url('/talk-to-lawyer/')}>
+                <Icon name="chat" size={15} />
+                <span data-t="nav.talk">Talk to Lawyer</span>
+              </a>
+              <a class="cta cta--line" href={wa('Hello, I need a document made: ')} rel="noopener">
+                <Icon name="whatsapp" size={15} />
+                WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <p class="panel__switch">
+            <span data-t="dc.swD">Already have a document?</span>
+            <a href={`#${options[1].id}`} data-t="dc.swDl">Get it checked instead</a>
+          </p>
+        </div>
+
+        <!-- checking -->
+        <div class="panel panel--review" id={options[1].id} data-need="review">
+          <div class="panel__head">
+            <h3 class="panel__title" data-t="dc.pRT">What we check</h3>
+            <p class="panel__aside">Read clause by clause, against the law that applies to you.</p>
+          </div>
+
+          <ul class="rows">
+            {
+              review.items.map((item) => (
+                <li class="row" id={item.slug}>
+                  <Icon name="check" size={17} stroke={2.2} class="row__icon" />
+                  <div>
+                    <h4 class="row__title">{item.label}</h4>
+                    <p class="row__note">{item.note}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+
+          <h4 class="depths__title">Choose how deep</h4>
+          <ol class="depths">
+            {
+              depths.map((d) => (
+                <li class="depth">
+                  <p class="depth__title">{d.title}</p>
+                  <p class="depth__body">{d.body}</p>
+                  {(d.price || d.time) && (
+                    <p class="depth__facts">
+                      {d.price && <b>{d.price}</b>}
+                      {d.time && <span>{d.time}</span>}
+                    </p>
+                  )}
+                </li>
+              ))
+            }
+          </ol>
+
+          <div class="panel__cta">
+            <p>
+              <b>Have a document to check?</b> Send it on WhatsApp or by email, and the advocate goes
+              through it with you.
+            </p>
+            <div class="panel__acts stack-cta">
+              <a class="cta cta--grad" href={wa("Hello, I'd like a document checked. I'm attaching it here.")} rel="noopener">
+                <Icon name="whatsapp" size={15} />
+                Send on WhatsApp
+              </a>
+              <a class="cta cta--line" href={mail('Document to check')}>
+                <Icon name="mail" size={15} />
+                Email it
+              </a>
+            </div>
+          </div>
+
+          <p class="panel__switch">
+            <span data-t="dc.swR">Need a new one written?</span>
+            <a href={`#${options[0].id}`} data-t="dc.swRl">Get it made instead</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ how it works ════════════════════════════════════ -->
+    <section class="sec sec--lav" id="how">
+      <div class="shell">
+        <div data-reveal="up">
+          <p class="kick" data-t="pr.kick">How it works</p>
+          <h2 class="h2">{group.label} in three steps</h2>
+        </div>
+
+        <ol class="steps">
+          {
+            group.steps.map((s, i) => (
+              <li class={`step step--${i}`} data-reveal="up" style={`--d:${i * 90}ms`}>
+                <span class="step__n" aria-hidden="true">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- ══ questions about documents ═══════════════════════ -->
+    <section class="sec" id="doc-faqs">
+      <div class="shell qa">
+        <div class="qa__head" data-reveal="up">
+          <p class="kick">FAQs</p>
+          <h2 class="h2" data-t="dc.faqH">Questions about documents</h2>
+        </div>
+        <ul class="qa__list" data-reveal="up" style="--d:80ms">
+          {
+            faqs.map((f, i) => (
+              <li>
+                <details name="doc-faq" open={i === 0}>
+                  <summary>
+                    <span>{f.q}</span>
+                    <span class="qa__mark" aria-hidden="true"><Icon name="plus" size={17} /></span>
+                  </summary>
+                  <p>{f.a}</p>
+                </details>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══ the other groups ════════════════════════════════ -->
+    <section class="sec sec--grey">
+      <div class="shell">
+        <div data-reveal="up">
+          <p class="kick" data-t="sp.more">More from Lawyer Near By</p>
+          <h2 class="h2">Other things we handle</h2>
+        </div>
+        <ul class="more">
+          {
+            others.map((o, i) => (
+              <li class={`more__card is-${o.tint}`} data-reveal="up" style={`--d:${i * 70}ms`}>
+                <a href={url(o.page)}>
+                  <span class="chip" aria-hidden="true">
+                    <Icon name={o.icon as any} size={19} />
+                  </span>
+                  <h3>{o.label}</h3>
+                  <p>{o.blurb}</p>
+                  <span class="more__go">
+                    <span data-t="sp.open">Open</span>
+                    <Icon name="arrow-up-right" size={13} />
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <FinalCta />
+    <SiteFooter />
+  </div>
+</BaseLayout>
+
+<script>
+  const inputs = [...document.querySelectorAll<HTMLInputElement>('.opt__input')];
+  const panelOf = (el: Element | null) => el?.closest<HTMLElement>('[data-need]') ?? null;
+
+  /** select the list that holds the element with this id, and return it */
+  const open = (id: string) => {
+    const el = id ? document.getElementById(id) : null;
+    const panel = panelOf(el);
+    const input = panel && inputs.find((i) => i.value === panel.dataset.need);
+    if (input && !input.checked) input.checked = true;
+    return panel ? el : null;
+  };
+
+  // Links into a list: open it before anything scrolls. Capture runs ahead of
+  // the smooth-scroll click handler, which then measures the visible target.
+  document.addEventListener(
+    'click',
+    (event) => {
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href*="#"]');
+      if (!link) return;
+      const to = new URL(link.href, location.href);
+      if (to.pathname === location.pathname) open(decodeURIComponent(to.hash.slice(1)));
+    },
+    true,
+  );
+
+  // Arriving from the header menu on another page, and back or forward. The
+  // browser could not scroll to an item in the hidden list, so do it here.
+  // The header's language bar may fold or unfold just after the jump, which
+  // moves the item under it, so the position is checked again once it settles.
+  const hdr = document.querySelector<HTMLElement>('[data-hdr]');
+  const fromHash = () => {
+    const el = open(decodeURIComponent(location.hash.slice(1)));
+    if (!el) return;
+    const align = () => {
+      const off = el.getBoundingClientRect().top - ((hdr?.getBoundingClientRect().bottom ?? 0) + 16);
+      // leave it alone if the visitor has already scrolled away
+      if (Math.abs(off) > 4 && Math.abs(off) < 240) window.scrollBy({ top: off, behavior: 'instant' });
+    };
+    requestAnimationFrame(() => {
+      el.scrollIntoView({ block: 'start' });
+      align();
+    });
+    setTimeout(align, 500);
+    setTimeout(align, 1000);
+  };
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+
+  // keep the choice in the address, so a reload or a shared link keeps it
+  inputs.forEach((input) =>
+    input.addEventListener('change', () => history.replaceState(null, '', `#${input.dataset.panel}`)),
+  );
+</script>
+
+<style>
+  /* ── hero extras ────────────────────────────────────────── */
+  .crumbs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+  }
+
+  .crumbs a:hover {
+    color: var(--purple);
+  }
+
+  .crumbs [aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .top__chip {
+    width: 3.1rem;
+    height: 3.1rem;
+    margin: 1.4rem auto 1.2rem;
+    border-radius: 15px;
+    box-shadow: 0 14px 30px -14px rgba(99, 91, 255, 0.7);
+  }
+
+  /* ── the choice ─────────────────────────────────────────── */
+  /* the hero already ends in white space, so this section starts close */
+  .docs {
+    padding-top: clamp(0.5rem, 0.2rem + 1.4vw, 1.75rem);
+  }
+
+  .docs__head {
+    text-align: center;
+  }
+
+  .docs__head .kick {
+    margin-inline: auto;
+  }
+
+  .opts {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 58rem;
+    margin: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem) auto 0;
+  }
+
+  .opt {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 3.25rem 1.25rem 1.25rem;
+    background: #ffffff;
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+  }
+
+  .opt:hover {
+    border-color: rgba(99, 91, 255, 0.45);
+  }
+
+  .opt:has(.opt__input:checked) {
+    border-color: var(--purple);
+    background: var(--lav);
+    box-shadow: 0 16px 32px -22px rgba(99, 91, 255, 0.7);
+  }
+
+  .opt:has(.opt__input:focus-visible) {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+  }
+
+  .opt__chip {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  /* the unchosen option goes quiet */
+  .opt:not(:has(.opt__input:checked)) .opt__chip {
+    background: var(--bg-2);
+    color: var(--ink-2);
+  }
+
+  .opt__body {
+    display: grid;
+    gap: 0.3rem;
+    justify-items: start;
+  }
+
+  /* the lawyer's word for it, kept small for those who search by it */
+  .opt__tag {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(99, 91, 255, 0.1);
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--purple);
+  }
+
+  .opt__title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .opt__text {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .opt__eg {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--ink-2);
+  }
+
+  .opt__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.2rem;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  .opt__facts b {
+    font-family: var(--font-display);
+    color: var(--ink);
+  }
+
+  .opt__count {
+    margin-top: 0.2rem;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--purple);
+  }
+
+  .opt__tick {
+    position: absolute;
+    top: 1.15rem;
+    right: 1.15rem;
+    display: grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    color: transparent;
+    transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+
+  .opt:has(.opt__input:checked) .opt__tick {
+    border-color: var(--purple);
+    background: var(--purple);
+    color: #ffffff;
+  }
+
+  /* ── the two lists: one shows at a time ─────────────────── */
+  .docs:has(.opt__input[value='review']:checked) .panel--draft,
+  .docs:has(.opt__input[value='draft']:checked) .panel--review {
+    display: none;
+  }
+
+  .panel {
+    max-width: 58rem;
+    margin: 1.25rem auto 0;
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2.25rem);
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+  }
+
+  .panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1.5rem;
+    padding-inline: 0.5rem;
+  }
+
+  .panel__title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .panel__aside {
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
+
+  .rows {
+    display: grid;
+    gap: 0.15rem 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.8rem 0.5rem;
+    border-radius: 12px;
+    transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+
+  .row:hover {
+    background: #ffffff;
+  }
+
+  /* the item a header-menu link pointed at */
+  .row:target {
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1.5px var(--purple);
+  }
+
+  .row :global(.row__icon) {
+    margin-top: 0.15rem;
+    color: var(--purple);
+  }
+
+  .row__title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .row__note {
+    margin-top: 0.15rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  /* review depths */
+  .depths__title {
+    margin-top: 1.75rem;
+    padding-inline: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .depths {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+
+  .depth {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.1rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .depth__title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .depth__body {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .depth__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  .depth__facts b {
+    font-family: var(--font-display);
+    color: var(--ink);
+  }
+
+  /* one action per list */
+  .panel__cta {
+    display: grid;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .panel__cta p {
+    max-width: 46ch;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .panel__cta b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .panel__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .panel__switch {
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
+
+  .panel__switch a {
+    margin-left: 0.3rem;
+    font-weight: 600;
+    color: var(--purple);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ── steps ──────────────────────────────────────────────── */
+  .steps {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  }
+
+  .step {
+    padding: 1.6rem;
+    border-radius: 16px;
+    color: #ffffff;
+    box-shadow: var(--shadow);
+  }
+
+  .step--0 { background: var(--grad-1); }
+  .step--1 { background: var(--grad-2); }
+  .step--2 { background: var(--grad-4); }
+
+  .step__n {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.22);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .step h3 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .step p {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  /* ── questions ──────────────────────────────────────────── */
+  .qa {
+    display: grid;
+    gap: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+
+  .qa__list {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .qa details {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    transition: box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+
+  .qa details[open] {
+    border-color: rgba(99, 91, 255, 0.35);
+    box-shadow: var(--shadow);
+  }
+
+  .qa summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.05rem 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .qa summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .qa__mark {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    flex: none;
+    border-radius: 50%;
+    background: var(--lav);
+    color: var(--purple);
+    transition: rotate 0.25s var(--ease);
+  }
+
+  .qa details[open] .qa__mark {
+    rotate: 45deg;
+    background: var(--grad-1);
+    color: #ffffff;
+  }
+
+  .qa details > p {
+    padding: 0 1.25rem 1.25rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  /* ── other groups ───────────────────────────────────────── */
+  .more {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  }
+
+  .more__card a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.5rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+
+  .more__card a:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+
+  .more__card h3 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+
+  .more__card p {
+    margin-top: 0.45rem;
+    margin-bottom: 1.1rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .more__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--purple);
+  }
+
+  /* ── breakpoints ────────────────────────────────────────── */
+  @media (max-width: 559.9px) {
+    /* on a phone the steps and the other groups read as short rows */
+    .step {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.2rem 0.9rem;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .step__n {
+      grid-row: span 2;
+    }
+
+    .step h3 {
+      margin-top: 0.2rem;
+    }
+
+    .more {
+      gap: 0.6rem;
+    }
+
+    .more__card a {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.9rem 1rem;
+    }
+
+    .more__card .chip {
+      width: 2.4rem;
+      height: 2.4rem;
+      flex: none;
+    }
+
+    .more__card h3 {
+      margin-top: 0;
+      flex: 1;
+    }
+
+    .more__card p,
+    .more__go > span {
+      display: none;
+    }
+
+    .more__go {
+      margin-top: 0;
+    }
+  }
+
+  @media (min-width: 560px) {
+    .opts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .steps,
+    .more,
+    .depths {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 760px) {
+    .rows {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel__cta {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: 1.25rem 1.5rem;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .qa {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      align-items: start;
+    }
+  }
+</style>

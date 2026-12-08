@@ -11,7 +11,10 @@ import { url } from '../../lib/url';
 import '../../styles/ui.css';
 
 export function getStaticPaths() {
-  return menus.map((group) => ({ params: { slug: group.slug }, props: { group } }));
+  // documentation.astro is its own page: it asks drafting or review first
+  return menus
+    .filter((group) => group.slug !== 'documentation')
+    .map((group) => ({ params: { slug: group.slug }, props: { group } }));
 }
 
 const { group } = Astro.props;
