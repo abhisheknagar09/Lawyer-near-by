@@ -180,9 +180,26 @@ const { lines, lede, ledeKey, size = 'md', pill = true } = Astro.props;
     line-height: 1.04;
   }
 
-  .ahero__title .line {
-    padding-bottom: 0.14em;
-    margin-bottom: -0.14em;
+  /* Each line clips for the reveal, and the gradient line paints only inside
+     its own box. Both get room above and below (taken back with negative
+     margins, so spacing is unchanged), or the marks that sit over and under
+     Indic letters - ि ी ँ ु - are cut off or drawn invisible. */
+  .ahero__title .line,
+  .ahero__title .line > span {
+    padding-block: 0.2em;
+    margin-block: -0.2em;
+  }
+
+  /* Indic scripts: tight tracking pulls conjuncts and matras into each other */
+  :global(html:not([lang='en'])) .ahero__title {
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+
+  :global(html:not([lang='en'])) .ahero__title .line,
+  :global(html:not([lang='en'])) .ahero__title .line > span {
+    padding-block: 0.3em;
+    margin-block: -0.3em;
   }
 
   .ahero__grad {

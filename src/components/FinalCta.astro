@@ -27,14 +27,17 @@ const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
     <h2 class="h2 close__h2" data-reveal="up" style="--d:80ms" data-t={headingKey}>{heading}</h2>
     <p class="close__lede" data-reveal="up" style="--d:160ms" data-t={ledeKey}>{lede}</p>
     <div class="close__acts stack-cta" data-reveal="up" style="--d:240ms">
-      <a class="cta cta--grad" href={telHref}>
-        <Icon name="phone" size={16} />
-        <span data-t="h.call">Call</span>&nbsp;{site.phone}
-      </a>
-      <a class="cta cta--white" href={`mailto:${site.email}`}>
-        <Icon name="mail" size={16} />
-        {site.email}
-      </a>
+      <!-- a page may pass its own buttons; the default is call and email -->
+      <slot>
+        <a class="cta cta--grad" href={telHref}>
+          <Icon name="phone" size={16} />
+          <span data-t="h.call">Call</span>&nbsp;{site.phone}
+        </a>
+        <a class="cta cta--white" href={`mailto:${site.email}`}>
+          <Icon name="mail" size={16} />
+          {site.email}
+        </a>
+      </slot>
     </div>
   </div>
 </section>

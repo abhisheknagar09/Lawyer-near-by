@@ -197,3 +197,12 @@ ol {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Indian languages (chosen in the header's language bar): negative tracking
+   pulls conjuncts and matras into each other, and tight line-heights cut off
+   the marks above and below the letters. */
+html:not([lang='en']) :is(h1, h2, h3, h4, .h2) {
+  /* !important: component styles set their own tracking with more specific selectors */
+  letter-spacing: 0 !important;
+  line-height: 1.35;
+}

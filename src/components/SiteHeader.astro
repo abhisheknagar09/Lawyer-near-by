@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import AuthModal from './AuthModal.astro';
 import { languages, menus, plainNav } from '../data/services';
 import { dicts } from '../data/i18n';
 import { url } from '../lib/url';
@@ -13,11 +14,15 @@ import { site } from '../data/site';
  *
  * The language switcher is presentation only: it records a preference, it
  * does not translate the page. There is no "get the app" button because
- * there is no app, and no account icon because there are no accounts.
+ * there is no app. The account button opens the login modal (AuthModal),
+ * which is still in demo mode: no OTP provider is connected yet.
  */
 
 /** Consultation is now the Talk to Lawyer page: a direct link, not a menu */
 const navMenus = menus.filter((m) => m.slug !== 'consultation');
+
+/** links shown per menu column; the rest are one "View all" away */
+const MENU_LIMIT = 6;
 
 const telHref = `tel:${site.phone.replace(/[^+\d]/g, '')}`;
 
@@ -113,10 +118,12 @@ const socials = [
               <div class="mm__panel">
                 <div class="shell mm__grid">
                   <div class="mm__intro">
-                    <span class="mm__icon" aria-hidden="true">
-                      <Icon name={group.icon as any} size={19} />
-                    </span>
-                    <p class="mm__title" data-t={group.labelKey}>{group.label}</p>
+                    <p class="mm__title">
+                      <span class="mm__icon" aria-hidden="true">
+                        <Icon name={group.icon as any} size={16} />
+                      </span>
+                      <span data-t={group.labelKey}>{group.label}</span>
+                    </p>
                     <p class="mm__blurb">{group.blurb}</p>
                     <a class="mm__open" href={url(group.page)}>
                       <span data-t="sp.openPage">Open the full page</span>
@@ -128,35 +135,42 @@ const socials = [
                     group.columns.map((col) => (
                       <div class="mm__col">
                         <p class="mm__head">{col.heading}</p>
-                        {col.note && <p class="mm__note">{col.note}</p>}
                         <ul class="mm__list">
-                          {col.items.map((item) => (
+                          {col.items.slice(0, MENU_LIMIT).map((item) => (
                             <li>
                               <a href={`${url(group.page)}#${item.slug}`}>{item.label}</a>
                             </li>
                           ))}
                         </ul>
+                        {col.items.length > MENU_LIMIT && (
+                          <a class="mm__more" href={url(group.page)}>
+                            View all {col.items.length} <Icon name="arrow-up-right" size={12} />
+                          </a>
+                        )}
                       </div>
                     ))
                   }
+                </div>
 
-                  {
-                    group.feature && (
+                {
+                  group.feature && (
+                    <div class="mm__foot">
                       <a
-                        class="mm__feat"
+                        class="shell mm__feat"
                         href={group.feature.href.startsWith('#')
                           ? url(group.page) + group.feature.href
                           : url(group.feature.href)}
                       >
-                        <p class="mm__feat-title">{group.feature.title}</p>
-                        <p class="mm__feat-body">{group.feature.body}</p>
+                        <Icon name="sparkle" size={15} />
+                        <b class="mm__feat-title">{group.feature.title}</b>
+                        <span class="mm__feat-body">{group.feature.body}</span>
                         <span class="mm__feat-cta">
                           {group.feature.cta} <Icon name="arrow-up-right" size={13} />
                         </span>
                       </a>
-                    )
-                  }
-                </div>
+                    </div>
+                  )
+                }
               </div>
             </details>
           ))
@@ -175,6 +189,34 @@ const socials = [
         <Icon name="phone-call" size={15} />
         <span data-t="hd.book">Book a call</span>
       </a>
+
+      <!-- account: a login button, or the user's initials once signed in -->
+      <div class="acct">
+        <button class="acct__login" type="button" data-auth-open data-acct-out aria-label="Login or sign up">
+          <Icon name="user" size={17} />
+          <span class="acct__label">Login</span>
+        </button>
+        <details class="acct__menu" data-acct-in hidden>
+          <summary class="acct__av" aria-label="Your account">
+            <span data-acct-initials></span>
+          </summary>
+          <div class="acct__panel">
+            <div class="acct__who">
+              <p class="acct__name" data-acct-name></p>
+              <p class="acct__phone" data-acct-phone></p>
+            </div>
+            <a class="acct__item" href={url('/talk-to-lawyer/')}>
+              <Icon name="chat" size={16} /> <span>Talk to a lawyer</span>
+            </a>
+            <a class="acct__item" href={url('/book-a-call/')}>
+              <Icon name="calendar" size={16} /> <span>Book a call</span>
+            </a>
+            <button class="acct__item acct__item--out" type="button" data-acct-logout>
+              <Icon name="log-out" size={16} /> <span>Logout</span>
+            </button>
+          </div>
+        </details>
+      </div>
 
       <!-- mobile -->
       <details class="m" data-mm>
@@ -207,12 +249,15 @@ const socials = [
                     <div>
                       <p class="m__head">{col.heading}</p>
                       <ul>
-                        {col.items.map((item) => (
+                        {col.items.slice(0, MENU_LIMIT).map((item) => (
                           <li>
                             <a href={`${url(group.page)}#${item.slug}`}>{item.label}</a>
                           </li>
                         ))}
                       </ul>
+                      {col.items.length > MENU_LIMIT && (
+                        <a class="m__more" href={url(group.page)}>View all {col.items.length} →</a>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -231,6 +276,44 @@ const socials = [
     </div>
 </header>
 </div>
+
+<AuthModal />
+
+<script>
+  // --- account button: login, or initials and a menu once signed in ------
+  type U = { phone: string; name: string } | null;
+  const out = document.querySelector<HTMLElement>('[data-acct-out]');
+  const menu = document.querySelector<HTMLDetailsElement>('[data-acct-in]');
+  const paint = (u: U) => {
+    if (!out || !menu) return;
+    out.hidden = !!u;
+    menu.hidden = !u;
+    menu.open = false;
+    if (!u) return;
+    const phone = `+91 ${u.phone.slice(0, 5)} ${u.phone.slice(5)}`;
+    const initials = u.name
+      ? u.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+      : '';
+    const ini = menu.querySelector<HTMLElement>('[data-acct-initials]')!;
+    ini.textContent = initials;
+    ini.classList.toggle('is-icon', !initials);
+    menu.querySelector('[data-acct-name]')!.textContent = u.name || 'Welcome';
+    menu.querySelector('[data-acct-phone]')!.textContent = phone;
+  };
+  let saved: U = null;
+  try {
+    saved = JSON.parse(localStorage.getItem('lnb-user') || 'null');
+  } catch {}
+  paint(saved);
+  document.addEventListener('lnb:auth', (e) => paint((e as CustomEvent).detail));
+  document.querySelector('[data-acct-logout]')?.addEventListener('click', () => (window as any).lnbAuth?.logout());
+  document.addEventListener('click', (e) => {
+    if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu) menu.open = false;
+  });
+</script>
 
 <script>
   // --- language switching -------------------------------------------------
@@ -782,47 +865,61 @@ const socials = [
     to { opacity: 1; transform: none; }
   }
 
+  /* a lighter panel: one short intro, single-column lists capped at a few
+     links each, and the feature as a slim strip along the bottom */
   .mm__grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.95fr) repeat(2, minmax(0, 1.75fr)) minmax(0, 1fr);
-    gap: 2.25rem;
-    padding-block: 1.75rem 2rem;
-    max-height: min(70vh, 560px);
+    grid-template-columns: minmax(0, 15rem) repeat(2, minmax(0, 15rem));
+    gap: 3.5rem;
+    padding-block: 1.6rem 1.5rem;
+    max-height: min(70vh, 520px);
     overflow-y: auto;
+  }
+
+  .mm__intro {
+    padding-right: 2rem;
+    border-right: 1px solid var(--line);
   }
 
   .mm__icon {
     display: grid;
+    flex: none;
     place-items: center;
-    width: 2.6rem;
-    height: 2.6rem;
-    border-radius: 13px;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 9px;
     background: var(--grad-1);
     color: #ffffff;
   }
 
   .mm__title {
-    margin-top: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.1rem;
+    font-weight: 700;
+    font-size: 1rem;
     color: var(--ink);
   }
 
   .mm__blurb {
-    margin-top: 0.5rem;
-    font-size: var(--fs-small);
+    margin-top: 0.7rem;
+    font-size: 0.84rem;
     line-height: 1.6;
     color: var(--ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .mm__open {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    margin-top: 1rem;
+    margin-top: 0.9rem;
     font-family: var(--font-display);
-    font-size: var(--fs-small);
+    font-size: 0.84rem;
     font-weight: 600;
     color: var(--purple);
   }
@@ -834,76 +931,95 @@ const socials = [
 
   .mm__head {
     font-family: var(--font-display);
-    font-size: var(--fs-micro);
+    font-size: 0.7rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--ink);
-  }
-
-  .mm__note {
-    margin-top: 0.2rem;
-    font-size: var(--fs-micro);
-    color: var(--ink-2);
+    color: #8792a2;
   }
 
   .mm__list {
-    margin-top: 0.8rem;
-    columns: 2;
-    column-gap: 1.5rem;
-  }
-
-  .mm__list li {
-    break-inside: avoid;
+    margin-top: 0.6rem;
   }
 
   .mm__list a {
     display: block;
-    margin-inline: -0.5rem;
-    padding: 0.3rem 0.5rem;
+    margin-inline: -0.6rem;
+    padding: 0.36rem 0.6rem;
     border-radius: 8px;
-    font-size: 0.84rem;
+    font-size: 0.875rem;
     line-height: 1.4;
-    color: var(--ink-2);
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
   }
 
   .mm__list a:hover {
     color: var(--purple);
-    background: rgba(99, 91, 255, 0.07);
+    background: rgba(99, 91, 255, 0.06);
+  }
+
+  .mm__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.45rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--purple);
+  }
+
+  .mm__more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* the feature: one quiet line across the bottom of the panel */
+  .mm__foot {
+    border-top: 1px solid var(--line);
+    background: var(--bg-2);
   }
 
   .mm__feat {
-    align-self: start;
-    padding: 1.2rem 1.3rem;
-    border-radius: 16px;
-    background: var(--grad-1);
-    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-block: 0.8rem;
+    font-size: 0.84rem;
+    color: var(--ink-2);
+  }
+
+  .mm__feat > :global(svg:first-child) {
+    flex: none;
+    color: var(--purple);
   }
 
   .mm__feat-title {
+    flex: none;
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
   }
 
   .mm__feat-body {
-    margin-top: 0.45rem;
-    font-size: var(--fs-small);
-    line-height: 1.55;
-    color: rgba(255, 255, 255, 0.82);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mm__feat-cta {
     display: inline-flex;
-    white-space: nowrap;
+    flex: none;
     align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.9rem;
+    gap: 0.3rem;
+    margin-left: auto;
     font-family: var(--font-display);
-    font-size: var(--fs-small);
     font-weight: 600;
-    color: #ffffff;
+    color: var(--purple);
+    white-space: nowrap;
   }
 
   .mm__feat:hover .mm__feat-cta {
@@ -956,6 +1072,142 @@ const socials = [
     transform: translateY(-1px);
     background: var(--purple);
     box-shadow: var(--glow);
+  }
+
+  /* --- account ------------------------------------------- */
+  .acct {
+    position: relative;
+    flex: none;
+  }
+
+  .acct__login {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2.6rem;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+
+  .acct__login:hover {
+    border-color: var(--purple);
+    color: var(--purple);
+    background: rgba(99, 91, 255, 0.05);
+  }
+
+  .acct__login[hidden],
+  .acct__menu[hidden] {
+    display: none;
+  }
+
+  .acct__av {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--grad-1);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    transition: box-shadow 0.2s var(--ease);
+  }
+
+  .acct__av::-webkit-details-marker {
+    display: none;
+  }
+
+  /* no name given: a person glyph instead of initials */
+  .acct__av .is-icon {
+    width: 17px;
+    height: 17px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20.5a7.5 7.5 0 0 1 15 0'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20.5a7.5 7.5 0 0 1 15 0'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  .acct__menu[open] .acct__av,
+  .acct__av:hover {
+    box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.18);
+  }
+
+  .acct__panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.6rem);
+    width: 15.5rem;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: var(--shadow);
+    animation: panel-in 0.18s var(--ease);
+  }
+
+  .acct__who {
+    padding: 0.6rem 0.7rem 0.75rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .acct__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .acct__phone {
+    margin-top: 0.1rem;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+
+  .acct__item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border-radius: 10px;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--ink);
+    text-align: left;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+  }
+
+  .acct__item :global(svg) {
+    color: var(--ink-2);
+  }
+
+  .acct__item:hover {
+    background: rgba(99, 91, 255, 0.07);
+    color: var(--purple);
+  }
+
+  .acct__item--out {
+    margin-top: 0.35rem;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 10px 10px;
+    color: #c0272d;
+  }
+
+  .acct__item--out:hover {
+    background: #fdecec;
+    color: #c0272d;
   }
 
   /* --- mobile sheet -------------------------------------- */
@@ -1115,6 +1367,11 @@ const socials = [
     color: var(--ink-2);
   }
 
+  .m__cols a.m__more {
+    font-weight: 600;
+    color: var(--purple);
+  }
+
   .m__all {
     display: inline-flex;
     align-items: center;
@@ -1155,6 +1412,17 @@ const socials = [
 
     .m__btn {
       padding: 0.7rem;
+    }
+
+    /* a round icon button on a phone */
+    .acct__label {
+      display: none;
+    }
+
+    .acct__login {
+      width: 2.6rem;
+      padding: 0;
+      justify-content: center;
     }
   }
 

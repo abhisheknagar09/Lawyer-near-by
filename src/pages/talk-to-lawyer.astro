@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import AuroraHero from '../components/AuroraHero.astro';
+import FinalCta from '../components/FinalCta.astro';
 import { site } from '../data/site';
 import { languages } from '../data/services';
 import { lawyers, matters, sample } from '../data/lawyers';
@@ -251,7 +252,7 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
             </div>
           </div>
           <p class="pay__price"><b>₹50</b> <span data-t="tl.paidFor">· up to 30 min</span></p>
-          <button class="cta cta--grad" type="button" data-pay-btn><Icon name="wallet" size={15} /> <span data-t="tl.payBtn">Pay ₹50 &amp; confirm</span></button>
+          <button class="cta cta--grad" type="button" data-pay-btn data-auth-gate><Icon name="wallet" size={15} /> <span data-t="tl.payBtn">Pay ₹50 &amp; confirm</span></button>
           <p class="pay__note" data-pay-note hidden>
             <span data-t="tl.payNote">Online payment is not switched on yet. Send your request on WhatsApp — your lawyer and answers are already in the message — and we share how to pay in advance.</span>
             <a class="cta cta--line" href={waBase} rel="noopener" data-pay-wa><Icon name="whatsapp" size={15} /> <span data-t="tl.sendWa">Send on WhatsApp</span></a>
@@ -326,13 +327,14 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
     </section>
 
     <!-- ══ closing CTA, centred ════════════════════════════ -->
-    <section class="end" data-mesh-end-section>
-      <div class="shell end__in" data-reveal="up">
-        <h2 class="h2" data-t="tl.endH">Ready to talk to a lawyer?</h2>
-        <p class="lede" data-t="tl.endL">Six quick questions, then a free call or a ₹50 consultation with the lawyer you choose.</p>
-        <a class="cta cta--grad end__cta" href="#ask"><Icon name="phone-call" size={16} /> <span data-t="nav.talk">Talk to Lawyer</span></a>
-      </div>
-    </section>
+    <FinalCta
+      heading="Ready to talk to a lawyer?"
+      lede="Six quick questions, then a free call or a ₹50 consultation with the lawyer you choose."
+      headingKey="tl.endH"
+      ledeKey="tl.endL"
+    >
+      <a class="cta cta--grad" href="#ask"><Icon name="phone-call" size={16} /> <span data-t="nav.talk">Talk to Lawyer</span></a>
+    </FinalCta>
 
     <SiteFooter />
   </div>
@@ -1156,46 +1158,6 @@ const modeLabel = { call: 'Call', video: 'Video', chat: 'Chat' } as const;
     padding: 0 2.6rem 1.2rem 0.2rem;
     line-height: 1.7;
     color: var(--ink-2);
-  }
-
-  /* ── closing CTA, centred ──────────────────────────────── */
-  .end {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background: var(--bg-2);
-    border-top: 1px solid var(--line);
-  }
-
-  .end::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: auto 0 0;
-    height: 45%;
-    background: var(--mesh);
-    opacity: 0.35;
-    clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%);
-  }
-
-  .end__in {
-    padding-block: clamp(3.5rem, 2.4rem + 4vw, 6rem);
-    text-align: center;
-  }
-
-  .end .h2 {
-    margin-top: 0;
-  }
-
-  .end .lede {
-    max-width: 46ch;
-    margin-inline: auto;
-  }
-
-  .end__cta {
-    margin-top: 1.6rem;
-    padding: 1rem 1.9rem;
-    font-size: 1rem;
   }
 
   /* ── wider screens ─────────────────────────────────────── */

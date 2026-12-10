@@ -1,0 +1,673 @@
+---
+import Icon from './Icon.astro';
+
+/**
+ * Login and sign-up in one flow: mobile number, then a one-time code.
+ * A number seen for the first time also gets a name step, so a new account
+ * is made without a separate sign-up form.
+ *
+ * DEMO MODE: there is no OTP provider yet. `sendOtp` and `verifyOtp` below
+ * are the only two functions to replace (Firebase, MSG91, Supabase...);
+ * until then any 6-digit code is accepted and the session lives in
+ * localStorage on this device only. Nothing here is real security.
+ *
+ * Other scripts use it through `window.lnbAuth`:
+ *   lnbAuth.user()                 the signed-in user, or null
+ *   lnbAuth.open()                 show the modal
+ *   lnbAuth.logout()
+ *   document 'lnb:auth' event      fired on login and logout
+ * Any element with `data-auth-gate` asks for login first, then carries on
+ * with its own click once the user is in.
+ */
+---
+
+<dialog class="auth" data-auth aria-labelledby="auth-title" data-lenis-prevent>
+  <button class="auth__close" type="button" data-auth-close aria-label="Close">
+    <Icon name="x" size={18} />
+  </button>
+
+  <!-- step 1 · number -->
+  <form class="auth__step" data-step="phone" novalidate>
+    <h2 class="auth__title" id="auth-title">Login or sign up</h2>
+    <p class="auth__sub">Talk to verified lawyers. Your number stays private and is never shown to anyone.</p>
+
+    <label class="auth__label" for="auth-phone">Mobile number</label>
+    <div class="auth__phone">
+      <span class="auth__cc" aria-label="India, plus 91"><svg class="auth__flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#ff9933"/><rect y="13.33" width="30" height="6.67" fill="#138808"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width="0.7"/><circle cx="15" cy="10" r="0.6" fill="#000080"/></svg> +91</span>
+      <input
+        id="auth-phone"
+        class="auth__input"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="tel-national"
+        maxlength="10"
+        placeholder="10-digit mobile number"
+        data-phone
+        required
+      />
+    </div>
+    <p class="auth__err" data-err="phone" role="alert" hidden></p>
+
+    <p class="auth__label" id="auth-via">Receive OTP via</p>
+    <div class="auth__via" role="radiogroup" aria-labelledby="auth-via">
+      <label class="auth__opt">
+        <input type="radio" name="via" value="whatsapp" checked />
+        <span><svg class="auth__wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> WhatsApp</span>
+      </label>
+      <label class="auth__opt">
+        <input type="radio" name="via" value="sms" />
+        <span><Icon name="message" size={17} /> SMS</span>
+      </label>
+    </div>
+
+    <button class="auth__btn" type="submit" data-send>Send OTP</button>
+
+    <!-- TODO: link these once /terms/ and /privacy/ pages exist -->
+    <p class="auth__legal">
+      By continuing you agree to our <b>Terms</b> and <b>Privacy Policy</b>.
+    </p>
+  </form>
+
+  <!-- step 2 · code -->
+  <form class="auth__step" data-step="otp" novalidate hidden>
+    <h2 class="auth__title">Enter the code</h2>
+    <p class="auth__sub">
+      We sent a 6-digit code to <b data-sent-to></b> on <span data-sent-via></span>.
+      <button class="auth__link" type="button" data-change>Change number</button>
+    </p>
+
+    <div class="auth__otp" data-otp role="group" aria-label="6-digit code">
+      {Array.from({ length: 6 }, (_, i) => (
+        <input
+          class="auth__digit"
+          type="text"
+          inputmode="numeric"
+          autocomplete={i === 0 ? 'one-time-code' : 'off'}
+          maxlength="1"
+          aria-label={`Digit ${i + 1}`}
+        />
+      ))}
+    </div>
+    <p class="auth__err" data-err="otp" role="alert" hidden></p>
+    <p class="auth__demo">Demo mode: any 6 digits will work.</p>
+
+    <button class="auth__btn" type="submit" data-verify>Verify &amp; continue</button>
+
+    <p class="auth__resend">
+      <span data-timer>Resend code in <b>30</b>s</span>
+      <button class="auth__link" type="button" data-resend hidden>Resend code</button>
+    </p>
+  </form>
+
+  <!-- step 3 · name, first login only -->
+  <form class="auth__step" data-step="name" novalidate hidden>
+    <h2 class="auth__title">Welcome! What should we call you?</h2>
+    <p class="auth__sub">Your lawyer will see this name. You can use just your first name.</p>
+
+    <label class="auth__label" for="auth-name">Your name</label>
+    <input id="auth-name" class="auth__input auth__input--solo" type="text" autocomplete="name" maxlength="60" data-name />
+
+    <button class="auth__btn" type="submit">Continue</button>
+    <button class="auth__skip" type="button" data-skip>Skip for now</button>
+  </form>
+</dialog>
+
+<script>
+  type User = { phone: string; name: string; via: 'whatsapp' | 'sms'; since: number };
+
+  const KEY = 'lnb-user';
+  const KNOWN = 'lnb-known-numbers';
+  const RESEND_AFTER = 30;
+
+  // ── provider seam: replace these two with the real OTP service ──────────
+  async function sendOtp(_phone: string, _via: User['via']): Promise<void> {
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  async function verifyOtp(_phone: string, code: string): Promise<boolean> {
+    await new Promise((r) => setTimeout(r, 600));
+    return /^\d{6}$/.test(code);
+  }
+  // ────────────────────────────────────────────────────────────────────────
+
+  const read = <T,>(k: string, fallback: T): T => {
+    try {
+      const v = localStorage.getItem(k);
+      return v ? (JSON.parse(v) as T) : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const write = (k: string, v: unknown) => {
+    try {
+      v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v));
+    } catch {}
+  };
+
+  const dlg = document.querySelector<HTMLDialogElement>('[data-auth]')!;
+  const steps = {
+    phone: dlg.querySelector<HTMLFormElement>('[data-step="phone"]')!,
+    otp: dlg.querySelector<HTMLFormElement>('[data-step="otp"]')!,
+    name: dlg.querySelector<HTMLFormElement>('[data-step="name"]')!,
+  };
+  const phoneIn = dlg.querySelector<HTMLInputElement>('[data-phone]')!;
+  const nameIn = dlg.querySelector<HTMLInputElement>('[data-name]')!;
+  const digits = Array.from(dlg.querySelectorAll<HTMLInputElement>('.auth__digit'));
+  const timerEl = dlg.querySelector<HTMLElement>('[data-timer]')!;
+  const resendBtn = dlg.querySelector<HTMLButtonElement>('[data-resend]')!;
+  const errs = {
+    phone: dlg.querySelector<HTMLElement>('[data-err="phone"]')!,
+    otp: dlg.querySelector<HTMLElement>('[data-err="otp"]')!,
+  };
+
+  let phone = '';
+  let via: User['via'] = 'whatsapp';
+  let timer = 0;
+  let pending: HTMLElement | null = null; // a gated element to click after login
+
+  const user = (): User | null => read<User | null>(KEY, null);
+
+  const show = (name: keyof typeof steps) => {
+    (Object.keys(steps) as (keyof typeof steps)[]).forEach((k) => (steps[k].hidden = k !== name));
+    const first = steps[name].querySelector<HTMLInputElement>('input:not([type=radio])');
+    first?.focus();
+  };
+
+  const setErr = (which: keyof typeof errs, msg = '') => {
+    errs[which].textContent = msg;
+    errs[which].hidden = !msg;
+  };
+
+  const busy = (btn: HTMLButtonElement | null, on: boolean, label?: string) => {
+    if (!btn) return;
+    if (on) btn.dataset.label = btn.textContent ?? '';
+    btn.disabled = on;
+    btn.classList.toggle('is-busy', on);
+    btn.textContent = on ? label ?? 'Please wait…' : btn.dataset.label ?? btn.textContent;
+  };
+
+  const startTimer = () => {
+    let left = RESEND_AFTER;
+    clearInterval(timer);
+    resendBtn.hidden = true;
+    timerEl.hidden = false;
+    timerEl.querySelector('b')!.textContent = String(left);
+    timer = window.setInterval(() => {
+      left -= 1;
+      timerEl.querySelector('b')!.textContent = String(left);
+      if (left <= 0) {
+        clearInterval(timer);
+        timerEl.hidden = true;
+        resendBtn.hidden = false;
+      }
+    }, 1000);
+  };
+
+  const open = () => {
+    if (dlg.open) return;
+    setErr('phone');
+    setErr('otp');
+    show('phone');
+    dlg.showModal();
+    document.documentElement.classList.add('auth-open');
+    phoneIn.focus();
+  };
+
+  const close = () => {
+    clearInterval(timer);
+    pending = null;
+    dlg.close();
+  };
+  dlg.addEventListener('close', () => document.documentElement.classList.remove('auth-open'));
+
+  const finish = (u: User) => {
+    write(KEY, u);
+    const next = pending;
+    pending = null;
+    dlg.close();
+    document.dispatchEvent(new CustomEvent('lnb:auth', { detail: u }));
+    // carry on with whatever the user was trying to do
+    if (next) setTimeout(() => next.click(), 50);
+  };
+
+  const logout = () => {
+    write(KEY, null);
+    document.dispatchEvent(new CustomEvent('lnb:auth', { detail: null }));
+  };
+
+  // ── step 1 ──
+  phoneIn.addEventListener('input', () => {
+    phoneIn.value = phoneIn.value.replace(/\D/g, '').slice(0, 10);
+    setErr('phone');
+  });
+
+  steps.phone.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const n = phoneIn.value;
+    if (!/^[6-9]\d{9}$/.test(n)) {
+      setErr('phone', 'Enter a valid 10-digit Indian mobile number.');
+      phoneIn.focus();
+      return;
+    }
+    phone = n;
+    via = (new FormData(steps.phone).get('via') as User['via']) ?? 'whatsapp';
+    const btn = steps.phone.querySelector<HTMLButtonElement>('[data-send]');
+    busy(btn, true, 'Sending…');
+    try {
+      await sendOtp(phone, via);
+    } catch {
+      busy(btn, false);
+      setErr('phone', 'Could not send the code. Please try again.');
+      return;
+    }
+    busy(btn, false);
+    dlg.querySelector('[data-sent-to]')!.textContent = `+91 ${phone.slice(0, 5)} ${phone.slice(5)}`;
+    dlg.querySelector('[data-sent-via]')!.textContent = via === 'whatsapp' ? 'WhatsApp' : 'SMS';
+    digits.forEach((d) => (d.value = ''));
+    setErr('otp');
+    show('otp');
+    startTimer();
+  });
+
+  // ── step 2 ──
+  dlg.querySelector('[data-change]')!.addEventListener('click', () => {
+    clearInterval(timer);
+    show('phone');
+  });
+
+  resendBtn.addEventListener('click', async () => {
+    resendBtn.hidden = true;
+    await sendOtp(phone, via);
+    startTimer();
+    digits[0].focus();
+  });
+
+  const fill = (from: number, text: string) => {
+    const chars = text.replace(/\D/g, '').split('');
+    chars.forEach((c, i) => {
+      if (digits[from + i]) digits[from + i].value = c;
+    });
+    const nextEmpty = digits.findIndex((d) => !d.value);
+    (digits[nextEmpty] ?? digits[5]).focus();
+    if (digits.every((d) => d.value)) steps.otp.requestSubmit();
+  };
+
+  digits.forEach((d, i) => {
+    d.addEventListener('input', () => {
+      setErr('otp');
+      const v = d.value.replace(/\D/g, '');
+      d.value = '';
+      if (v) fill(i, v); // also covers autofill dropping all six into one box
+    });
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !d.value && i > 0) {
+        digits[i - 1].value = '';
+        digits[i - 1].focus();
+      } else if (e.key === 'ArrowLeft' && i > 0) digits[i - 1].focus();
+      else if (e.key === 'ArrowRight' && i < 5) digits[i + 1].focus();
+    });
+    d.addEventListener('paste', (e) => {
+      e.preventDefault();
+      fill(i, e.clipboardData?.getData('text') ?? '');
+    });
+    d.addEventListener('focus', () => d.select());
+  });
+
+  steps.otp.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = digits.map((d) => d.value).join('');
+    if (code.length < 6) {
+      setErr('otp', 'Enter all 6 digits.');
+      return;
+    }
+    const btn = steps.otp.querySelector<HTMLButtonElement>('[data-verify]');
+    busy(btn, true, 'Verifying…');
+    const ok = await verifyOtp(phone, code).catch(() => false);
+    busy(btn, false);
+    if (!ok) {
+      setErr('otp', 'That code is not right. Check it and try again.');
+      digits.forEach((d) => (d.value = ''));
+      digits[0].focus();
+      return;
+    }
+    clearInterval(timer);
+    const known = read<Record<string, string>>(KNOWN, {});
+    if (phone in known) {
+      finish({ phone, via, name: known[phone], since: Date.now() });
+    } else {
+      nameIn.value = '';
+      show('name');
+    }
+  });
+
+  // ── step 3 ──
+  const saveName = (name: string) => {
+    const known = read<Record<string, string>>(KNOWN, {});
+    known[phone] = name;
+    write(KNOWN, known);
+    finish({ phone, via, name, since: Date.now() });
+  };
+  steps.name.addEventListener('submit', (e) => {
+    e.preventDefault();
+    saveName(nameIn.value.trim());
+  });
+  dlg.querySelector('[data-skip]')!.addEventListener('click', () => saveName(''));
+
+  // ── closing ──
+  dlg.querySelector('[data-auth-close]')!.addEventListener('click', close);
+  dlg.addEventListener('cancel', () => {
+    clearInterval(timer);
+    pending = null;
+  });
+  // a click on the dimmed backdrop lands on the dialog itself
+  dlg.addEventListener('click', (e) => {
+    if (e.target === dlg) close();
+  });
+
+  // ── gated actions: login first, then the original click ──
+  document.addEventListener(
+    'click',
+    (e) => {
+      const el = (e.target as Element | null)?.closest<HTMLElement>('[data-auth-gate]');
+      if (!el || user()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      pending = el;
+      open();
+    },
+    true,
+  );
+
+  document.querySelectorAll('[data-auth-open]').forEach((b) => b.addEventListener('click', open));
+
+  (window as any).lnbAuth = { user, open, logout };
+</script>
+
+<style>
+  .auth {
+    width: min(440px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 2.25rem 2rem 1.75rem;
+    border: 0;
+    border-radius: 22px;
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: var(--glow-soft);
+    overflow-y: auto;
+  }
+
+  .auth[open] {
+    animation: auth-in 0.24s var(--ease);
+  }
+
+  .auth::backdrop {
+    background: rgba(10, 37, 64, 0.45);
+    backdrop-filter: blur(6px);
+  }
+
+  @keyframes auth-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth[open] { animation: none; }
+  }
+
+  :global(html.auth-open) {
+    overflow: hidden;
+  }
+
+  .auth__close {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    color: var(--ink-2);
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+
+  .auth__close:hover {
+    background: var(--bg-2);
+    color: var(--ink);
+  }
+
+  .auth__step[hidden] {
+    display: none;
+  }
+
+  .auth__flag {
+    width: 22px;
+    height: 15px;
+    flex: none;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(10, 37, 64, 0.12);
+  }
+
+  /* the WhatsApp logo keeps its own green, whichever option is picked */
+  .auth__wa {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: #25d366;
+  }
+
+  .auth__title {
+    padding-right: 2rem; /* clear of the close button */
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .auth__sub {
+    margin-top: 0.45rem;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .auth__sub b {
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .auth__label {
+    display: block;
+    margin-top: 1.4rem;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+
+  .auth__phone {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .auth__cc {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0 0.85rem;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-2);
+    font-weight: 600;
+  }
+
+  .auth__input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.8rem 0.95rem;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: #ffffff;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+
+  .auth__input:focus,
+  .auth__digit:focus {
+    outline: none;
+    border-color: var(--purple);
+    box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.15);
+  }
+
+  .auth__err {
+    margin-top: 0.45rem;
+    font-size: 0.8125rem;
+    color: #c0272d;
+  }
+
+  .auth__via {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .auth__opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .auth__opt span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.7rem;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+
+  .auth__opt input:checked + span {
+    border-color: var(--purple);
+    background: rgba(99, 91, 255, 0.07);
+    color: var(--purple);
+  }
+
+  .auth__opt input:focus-visible + span {
+    box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.2);
+  }
+
+  .auth__btn {
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 0.9rem 1rem;
+    border-radius: 999px;
+    background: var(--grad-1);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease), opacity 0.2s var(--ease);
+  }
+
+  .auth__btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--glow);
+  }
+
+  .auth__btn:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  .auth__legal {
+    margin-top: 1rem;
+    font-size: var(--fs-micro);
+    line-height: 1.55;
+    text-align: center;
+    color: var(--ink-2);
+  }
+
+  .auth__legal b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .auth__link {
+    font-weight: 600;
+    color: var(--purple);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .auth__otp {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .auth__digit {
+    width: 100%;
+    aspect-ratio: 1 / 1.15;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--ink);
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+
+  .auth__demo {
+    margin-top: 0.75rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    background: #fff6e0;
+    font-size: var(--fs-micro);
+    color: #7a5200;
+  }
+
+  .auth__resend {
+    margin-top: 1rem;
+    font-size: var(--fs-small);
+    text-align: center;
+    color: var(--ink-2);
+  }
+
+  .auth__resend b {
+    color: var(--ink);
+  }
+
+  .auth__input--solo {
+    display: block;
+  }
+
+  .auth__skip {
+    display: block;
+    margin: 0.85rem auto 0;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+
+  .auth__skip:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 479.9px) {
+    .auth {
+      padding: 2rem 1.25rem 1.5rem;
+    }
+  }
+</style>
